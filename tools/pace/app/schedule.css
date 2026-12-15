@@ -1,0 +1,44 @@
+.from-strip,.summary-shift,.schedule-source{display:flex;align-items:center;gap:13px}
+.from-strip{background:var(--surface);padding:13px 15px;border-radius:15px;margin-bottom:18px}
+.from-strip b,.schedule-source b,.schedule-source small{display:block}
+.from-strip span{font-size:.85rem;color:var(--sub);margin-left:auto;white-space:nowrap}
+.from-strip>svg,.summary-shift>svg,.schedule-source[aria-pressed=true]>svg{color:var(--lime);flex:none}
+.target-date{margin:22px 0 14px}
+.target-date input{min-height:42px;padding:6px 10px}
+.day-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day-pick button{padding:8px 0 5px;border-radius:11px;display:grid;justify-items:center;gap:4px}
+.day-pick button[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+.day-pick button[aria-pressed=true] small{color:inherit}
+.day-pick small{font-size:.78rem}
+.day-pick i{height:4px;width:4px;border-radius:50%}
+.day-pick .filled{background:currentColor}
+.summary-shift{margin:15px 0 8px;font-size:.91rem;line-height:1.7;border-top:1px solid var(--border);padding-top:14px}
+.schedule-note{display:block;margin:14px 0}
+.schedule-source{width:100%;text-align:left;border-radius:12px;padding:12px 10px}
+.schedule-source[aria-pressed=true]{background:var(--tint);color:var(--lime)}
+.schedule-source span{font-size:.9rem}
+.schedule-source>svg:last-child{color:var(--sub)}
+.week-heading .icon{width:35px;height:35px}
+.week-heading .inline{gap:5px}
+.week-plan .day-row.selected{color:var(--lime)}
+.week-plan .day-row.selected small{color:var(--lime)}
+.week-plan .day-row .tag{white-space:nowrap}
+.week-plan .day-row .flex1{overflow-wrap:anywhere}
+.shortcut{background:var(--tint);color:var(--lime);padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:550;border-radius:12px;width:100%;text-align:left;font-size:.93rem}
+.shortcut svg{flex:none;width:19px;height:19px}
+.shortcut svg:last-child{margin-left:auto}
+.day-tools{display:flex;gap:9px;margin:10px 0;flex-wrap:wrap}
+.day-tools button{padding:0 12px;font-size:.91rem}
+.hero>.change-date{position:absolute;top:14px;right:14px;font-size:.84rem;padding:8px 12px;border-radius:22px;display:flex;align-items:center;gap:6px;background:var(--panel);color:var(--text);box-shadow:0 1px 9px #122d3914}
+.one-day{display:flex;flex-direction:column;gap:9px}
+.one-day .day-row{min-height:62px;padding:10px 0}
+.week-answer{margin:14px 0;display:flex;align-items:center;gap:12px}
+.week-answer button{margin-left:auto}
+.week-answer small{flex:1}
+@media(max-width:400px){.hero>.change-date{top:10px;right:10px;padding:7px 10px}.reschedule .choice button{font-size:.87rem}.week-heading h2{font-size:1.02rem}.day-tools button{padding:0 9px}}
+.edit-actions{display:flex;flex:none}
+.edit-actions .icon{height:35px;width:32px}
+.edit-actions .icon svg{width:17px}
+.edit-row .between>.inline{min-width:0;gap:8px;text-align:left}
+.edit-row .between>.inline>svg{display:none}
+@media(max-width:380px){.edit-row .between>.inline img{width:45px}.edit-row .between>.inline b{font-size:.84rem}.edit-actions .icon{width:29px}}

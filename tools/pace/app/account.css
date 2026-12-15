@@ -1,0 +1,42 @@
+.account-screen{min-height:100svh;display:grid;place-items:center;padding:32px;background:linear-gradient(150deg,var(--tint),var(--bg) 55%)}
+.account-frame{display:grid;grid-template-columns:1.05fr 1fr;border-radius:28px;width:min(904px,100%);overflow:hidden;box-shadow:0 16px 86px #16445c14;background:var(--panel);border:1px solid var(--border)}
+.signin-art{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:38px;min-height:536px;background:linear-gradient(0deg,#0a3242d9,transparent 54%),linear-gradient(140deg,#d9f5f5d9,transparent 64%),url('/moon-gym.webp') center/cover;color:#143846}
+.signin-art .brand{color:#163744;display:flex;align-items:center}
+.signin-art .brand svg{color:#007981}
+.signin-art strong{font-size:2.35rem;color:white;letter-spacing:.06em}
+.signin-art p{font-size:.98rem;color:#e0f5f8;margin-top:7px}
+.auth-form{align-self:center;padding:44px 46px}
+.auth-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:27px}
+.auth-head h1{font-size:1.57rem;letter-spacing:-.03em}
+.auth-head button{font-size:.92rem;color:var(--lime);font-weight:600;min-height:40px}
+.auth-form label{display:block;font-size:.9rem;font-weight:600;margin:16px 0 7px}
+.auth-field{display:flex;align-items:center;border-radius:12px;background:var(--surface);border:1px solid var(--border);gap:10px;padding:0 12px;min-height:52px;color:var(--sub)}
+.auth-field:focus-within{border-color:var(--outline);box-shadow:0 0 0 3px var(--tint)}
+.auth-field input{background:transparent;min-width:0;width:0;flex:1;font-size:1rem;border:none;color:var(--text);height:49px;padding:0;box-shadow:none;outline:none}
+.auth-field svg{width:18px;height:18px;flex:none}
+.auth-field button{height:44px;width:32px;display:grid;place-items:center}
+.auth-form .signin-submit{margin-top:26px;height:50px}
+.auth-hint,.auth-form details{margin-top:14px;color:var(--sub);font-size:.85rem;line-height:1.65}
+.auth-form details summary{font-size:.84rem;font-weight:500;cursor:pointer}
+.auth-form details p{margin-top:8px}
+.waiting{animation:pace-wait 1s infinite linear}
+@keyframes pace-wait{to{transform:rotate(360deg)}}
+@media(max-width:720px){
+.account-screen{padding:0;display:block;background:var(--panel)}
+.account-frame{display:block;border:none;border-radius:0;box-shadow:none}
+.signin-art{min-height:clamp(162px,26svh,275px);padding:22px 26px;background-position:center 59%}
+.signin-art strong{font-size:1.8rem}
+.signin-art p{font-size:.86rem;margin-top:1px}
+.auth-form{padding:24px 25px max(20px,env(safe-area-inset-bottom))}
+.auth-head{margin-bottom:16px}
+.auth-form label{margin-top:12px}
+.auth-form .signin-submit{margin-top:19px}
+}
+.guest-moves{width:min(1160px,92%);margin:auto;padding:20px 0 50px}
+.guest-moves header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:0 0 14px}
+.guest-moves header a,.guest-link{display:inline-flex;align-items:center;gap:5px;color:var(--lime);font-weight:600;min-height:40px;text-decoration:none;font-size:.9rem}
+.guest-moves h1{margin:24px 0 20px}
+.guest-link{float:right;margin-top:5px}
+.account-frame .auth-form details summary{display:inline-flex;min-height:40px;align-items:center}
+.account-frame .auth-form details{margin-top:5px}
+@media(max-width:560px){.guest-moves{padding-top:10px}.guest-moves h1{font-size:1.55rem;margin:18px 0 12px}}

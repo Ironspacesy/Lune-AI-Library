@@ -1,0 +1,39 @@
+.target-picker{margin-top:12px;border-radius:13px;background:var(--surface);padding:0 13px}
+.target-picker summary{display:flex;align-items:center;gap:9px;min-height:46px;font-size:.93rem;padding:7px 0}
+.target-picker summary>span{color:var(--lime);font-weight:600;white-space:nowrap}
+.target-picker summary small{font-size:.86rem;font-weight:400;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.target-picker summary::after{flex:none}
+.target-picker p,.target-warning{color:var(--sub);font-size:.875rem;line-height:1.6}
+.target-picker p{margin:0 0 6px}
+.target-line{padding:4px 0 12px;border-top:1px solid var(--border)}
+.target-head{display:flex;align-items:center;justify-content:space-between;font-size:.9rem}
+.target-head button,.target-picker .link,.target-warning button{color:var(--lime);min-height:36px;font-size:.87rem}
+.target-head button{min-width:44px;text-align:right}
+.target-head [aria-pressed=true]{color:var(--sub)}
+.target-picker .link{margin-left:auto;padding-bottom:10px}
+.target-warning{margin:8px 0}
+.target-warning button{font-weight:600;min-height:32px}
+.target-chips{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.target-chips button{border-radius:11px;padding:7px 11px;font-size:.88rem;line-height:1.34;color:var(--sub);background:var(--dim);min-height:37px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.target-chips button[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+.target-chips small{font-size:.76rem;color:inherit}
+.target-filter{margin:-7px 0 10px}
+.select-moves .target-filter{margin:12px 0 6px}
+.target-sub,.week-plan .day-row .target-sub{display:block;font-size:.86rem;color:var(--lime);font-weight:450;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+.target-sub:empty,.week-plan .day-row .target-sub:empty{display:none}
+.muscle-facts{display:grid;grid-template-columns:auto 1fr;column-gap:15px;row-gap:6px;line-height:1.55;font-size:.935rem;margin:14px 0}
+.muscle-facts dt{color:var(--sub)}
+.muscle-facts dd{margin:0}
+.muscle-facts dd:first-of-type{color:var(--lime);font-weight:600}
+.catalog .tile small{display:block;line-height:1.42}
+@media(max-width:560px){
+ .target-chips button{font-size:.855rem;padding:6px 9px}
+ .target-filter{margin-top:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .target-picker[open] .target-line,.target-filter{animation:targetReveal .17s ease-out}
+ .target-chips button:active{transform:scale(.97)}
+ @keyframes targetReveal{from{opacity:.5;transform:translateY(-3px)}to{opacity:1;transform:none}}
+}
+
+.catalog .search input{color:var(--text)}

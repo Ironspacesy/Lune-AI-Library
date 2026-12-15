@@ -1,0 +1,26 @@
+.recovery-note{padding:12px 14px;background:var(--tint);border-radius:13px;font-size:.9rem;color:var(--text);margin:14px 0;line-height:1.55}
+.recovery-note summary{display:flex;align-items:flex-start;gap:9px;list-style:none;cursor:pointer}
+.recovery-note summary::-webkit-details-marker{display:none}
+.recovery-note summary svg{margin-top:3px;flex:none;color:var(--lime)}
+.recovery-note summary span{flex:1;min-width:0}
+.recovery-note summary b{font-weight:600}
+.recovery-note summary small{font-size:.865rem;display:block;line-height:1.55;margin-top:2px;color:var(--sub)}
+.recovery-note[open] summary svg:last-child{transform:rotate(180deg)}
+.recovery-note p{margin:12px 0}
+.recovery-note .links{display:flex;flex-wrap:wrap;gap:10px}
+.recovery-note .links a{color:var(--lime);font-size:.85rem}
+@media(prefers-reduced-motion:no-preference){
+ .recovery-note summary svg:last-child{transition:transform .18s ease}
+ .recovery-note[open] p{animation:recovery-appear .2s ease-out}
+ @keyframes recovery-appear{from{opacity:.3;transform:translateY(-3px)}to{opacity:1;transform:none}}
+}
+.recovery-note summary::after{display:none}
+.pace-muscle-table{width:100%;border-collapse:collapse;font-size:.9rem;line-height:1.45;font-variant-numeric:tabular-nums;margin:12px 0 6px}
+.pace-muscle-table tr+tr{border-top:1px solid var(--border)}
+.pace-muscle-table :is(th,td){padding:8px 5px;text-align:center}
+.pace-muscle-table :is(th,td):first-child{text-align:left;padding-left:2px}
+.pace-muscle-table thead th{font-size:.865rem;font-weight:500;color:var(--sub);white-space:nowrap;border-bottom:1px solid var(--border)}
+.pace-muscle-table tbody th{font-weight:500}
+.pace-muscle-table td{color:var(--sub);width:25%}
+.pace-muscle-table td:nth-child(2){font-weight:650;color:var(--lime)}
+.pace-muscle-table td:last-child{padding-right:2px}

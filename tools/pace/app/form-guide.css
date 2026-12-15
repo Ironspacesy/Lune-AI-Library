@@ -1,0 +1,14 @@
+.motion-pair{display:flex;align-items:stretch;position:relative;border-radius:16px;background:linear-gradient(145deg,#f1faf9,#daeff4);color:#174352;overflow:hidden}
+.motion-pair button{position:relative;flex:1;min-width:0;padding:12px 8px 9px}
+.motion-pair img{display:block;object-fit:contain;width:100%;height:clamp(121px,36vw,186px)}
+.motion-pair.focus-pose img{height:min(40dvh,345px)}
+.motion-pair button span{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.82rem;margin-top:6px}
+.motion-pair button span i{font:600 .81rem Arial;color:#00737b}
+.motion-pair button span svg{opacity:.6}
+.between-arrow{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);color:#217481;pointer-events:none}
+.diagram-focus{margin-top:10px;color:var(--lime);font-size:.9rem}
+[data-theme=dark] .motion-pair{background:linear-gradient(150deg,#d2e6ea,#a4cad1)}
+.move img.pose,.edit-row img.pose,.lift img.pose,.tile img.pose{object-fit:contain;background:linear-gradient(155deg,#f2faf9,#dceff3);padding:3px;object-position:center}
+.tile img.pose{padding:11px 5px;aspect-ratio:1.62}
+[data-theme=dark] img.pose{background:linear-gradient(155deg,#cee3e7,#a3c7cf)}
+@media(max-width:460px){.motion-pair button{padding-left:6px;padding-right:6px}.move img.pose{width:68px;height:58px}.tile img.pose{padding:6px 3px;aspect-ratio:1.38}}

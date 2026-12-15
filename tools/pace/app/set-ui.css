@@ -1,0 +1,51 @@
+.set-announcement{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
+.lift.set-lift{padding:10px 12px}
+.lift.set-lift.expanded{padding-bottom:6px}
+.lift.set-lift .set-title{gap:3px}
+.set-title .lift-guide{margin-right:4px;flex:none;min-height:44px}
+.set-title button[aria-expanded]{min-height:44px}
+.lift.set-lift .set-title span{white-space:nowrap;margin-top:0;font-variant-numeric:tabular-nums}
+.lift.set-lift.expanded .set-title span{color:var(--lime);font-weight:600}
+.lift.set-lift .set-title .icon{height:42px;width:35px}
+.set-lift .set-title button[aria-expanded] b{overflow-wrap:anywhere}
+.set-lift .set-title button[aria-expanded] svg{transition:transform .16s ease}
+.pair-input{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 52px;text-align:center;gap:10px;margin-top:12px;font-variant-numeric:tabular-nums}
+.pair-input.pair-edit{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.pair-input>div>span{font-size:.83rem;color:var(--sub);display:block;margin-bottom:5px}
+.pair-input .n-wheel{height:72px}
+.pair-input .n-wheel input{padding:6px;width:100%}
+.pair-input .n-wheel .wheel-track{right:30px}
+.pair-input .n-wheel .wheel-track b{font-size:1.16rem}
+.pair-input .n-wheel .wheel-track span{opacity:.82}
+.pair-input .n-wheel .wheel-hit{right:32px}
+.pair-input .n-wheel .wheel-arrows{width:32px}
+.pair-input .wheel-arrows button{min-height:35px}
+.pair-input .wheel-arrows button:focus-visible{outline-offset:-3px}
+.pair-input .set-save{display:grid;place-items:center;border-radius:14px;background:var(--lime);color:var(--ink);width:52px;height:52px;margin:10px auto}
+.pair-input .set-save svg{width:25px;height:25px;stroke-width:2.6}
+.set-preview,.set-log{display:flex;align-items:center;gap:6px;min-height:42px;font-size:.89rem;font-variant-numeric:tabular-nums}
+.set-preview{justify-content:space-between}
+.set-preview small,.set-log small{font-size:.83rem;overflow-wrap:anywhere}
+.set-preview button,.set-log button{display:flex;align-items:center;justify-content:center;gap:3px;min-height:42px;color:var(--lime);white-space:nowrap;flex-shrink:0;font-size:.85rem;font-weight:550}
+.set-preview button[aria-expanded=true] svg{transform:rotate(180deg)}
+.set-log{border-top:1px solid var(--border);margin-top:2px}
+.set-log b{margin-right:auto;font-size:.91rem;overflow-wrap:anywhere;font-weight:550}
+.set-log button{min-width:42px}
+.set-log button:last-child{color:var(--sub)}
+.set-lift .warn{margin:8px 0 0;font-size:.85rem}
+@media(max-width:420px){
+ .lift.set-lift{padding:9px 10px}
+ .lift.set-lift .set-title button[aria-expanded] b{font-size:.9rem}
+ .lift.set-lift .set-title span{font-size:.8rem}
+ .pair-input{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr)) 46px}
+ .pair-input>div>span{font-size:.78rem}
+ .pair-input .set-save{width:46px;height:46px;margin:13px auto}
+ .pair-input .n-wheel .wheel-track b{font-size:1.04rem}
+}
+@media(max-width:355px){
+ .set-lift .set-title button[aria-expanded]{gap:4px}
+ .pair-input .n-wheel .wheel-track{right:24px}
+ .pair-input .n-wheel .wheel-arrows{width:26px}
+ .pair-input .n-wheel .wheel-hit{right:26px}
+ .set-preview small,.set-log small,.set-preview button,.set-log button,.lift .set-log b{font-size:.79rem}
+}
