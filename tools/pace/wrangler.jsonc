@@ -4,7 +4,12 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-05-15",
   "assets": {"directory":"./dist","binding":"ASSETS","run_worker_first":["/api/*"]},
-  "d1_databases": [
-    {"binding":"DB","database_name":"pace-training","migrations_dir":"migrations"}
-  ]
+ "d1_databases": [
+  {
+    "binding": "DB",
+    "database_name": "pace-training",
+    "database_id": "89da8990-a02a-43f7-9b02-354b0900969f",
+    "migrations_dir": "migrations"
+  }
+]
 }
