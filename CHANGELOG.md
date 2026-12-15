@@ -1,5 +1,12 @@
 # Changelog / 更新日志
 
+## 2026-12-15 · PACE 肌群图谱与项目索引 / Muscle map and project index
+
+- [PACE](tools/pace/README.md) 增加正背面交互图谱。可点选 25 个肌群、放大查看位置、筛选动作，并在动作详情、计划和周报中区分主练与辅助肌群。
+  PACE now maps 25 muscle targets to front and back views. Select a region to zoom or find exercises. Exercise details, plans and weekly reports distinguish primary and supporting muscles.
+- 重排中英文首页，增加免登录图谱、影视创作模板和独立学习仓库的直达链接。
+  Reorganized the bilingual index around direct links to the map, filmmaking templates and the separate study repository.
+
 ## PACE v1.0.0 · 2026-12-15
 
 - Added [PACE](tools/pace/README.md), a mobile training journal with 124 illustrated exercises, 25 muscle targets, individual accounts, GPS runs, exports and a Cloudflare deployment guide.
