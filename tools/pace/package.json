@@ -1,0 +1,18 @@
+{
+  "name":"pace-training-journal",
+  "private":true,
+  "version":"1.0.0",
+  "type":"module",
+  "engines":{"node":">=22.13.0"},
+  "scripts":{
+    "assets":"node scripts/motions.mjs && node scripts/pulse.mjs",
+    "build":"npm run assets && tsc --noEmit && vite build",
+    "db:local":"wrangler d1 migrations apply DB --local",
+    "db:remote":"wrangler d1 migrations apply DB --remote",
+    "dev":"npm run build && npm run db:local && wrangler dev --local",
+    "deploy":"npm run build && npm run db:remote && wrangler deploy",
+    "test":"npm run assets && node scripts/test.mjs"
+  },
+  "dependencies":{"react":"19.2.6","react-dom":"19.2.6","lucide-react":"1.31.0","zod":"3.25.76"},
+  "devDependencies":{"@cloudflare/workers-types":"4.20260515.1","@types/node":"22.19.19","@types/react":"19.2.14","@types/react-dom":"19.2.3","typescript":"5.9.3","vite":"8.0.13","wrangler":"4.92.0","@vitejs/plugin-react":"6.0.2"}
+}
