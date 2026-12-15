@@ -1,0 +1,45 @@
+// node tests/focus.cjs
+const fs=require("node:fs"), ts=require("typescript"), assert=require("node:assert/strict");
+const {createElement}=require("react"), {renderToStaticMarkup}=require("react-dom/server");
+for (const ext of [".ts",".tsx"]) require.extensions[ext]=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,"utf8"),{
+  compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}
+}).outputText,file);
+require.extensions[".css"]=()=>{};
+const {step,initial}=require("../app/fitness.ts");
+const {muscleRows,FocusDetail}=require("../app/focus-detail.tsx");
+const {weeklyPairs,datePairs,Recovery}=require("../app/recovery.tsx");
+const {Coach}=require("../app/coach.tsx");
+const {report}=require("../app/week.ts");
+const view=(fn,props)=>renderToStaticMarkup(createElement(fn,props));
+const today="2026-12-15",yesterday="2026-12-14";
+const moves=[step(39,3),step(6,2),step(4,1)];
+const rows=muscleRows(moves);
+const byName=n=>rows.find(r=>r.name===n);
+assert.deepEqual(byName("三角肌前束"),{part:3,name:"三角肌前束",main:2,assist:3});
+assert.deepEqual(byName("肱三头肌"),{part:1,name:"肱三头肌",main:1,assist:5});
+assert.equal(byName("三角肌中束").main,2);
+assert.equal(byName("三角肌后束"),undefined);
+assert(view(FocusDetail,{moves}).includes("共 6 组"));
+assert(!view(FocusDetail,{moves:[]}).includes("<table"));
+const log={date:today,minutes:15,groups:[0,1,3],moves};
+const props={w:report(today,{[today]:log},[],initial(today),7),interval:7};
+const full=view(Coach,props);
+assert(full.includes("6 组已记录")&&full.includes("辅助组数")&&full.includes("三角肌前束"));
+const quick={date:yesterday,groups:[1],moves:[],minutes:10};
+const short=view(Coach,{w:report(today,{[yesterday]:quick},[],initial(today),7),interval:7});
+assert(short.includes("组数未知")&&!short.includes("<table"));
+const plan=(a,b)=>({...initial(yesterday),slots:[{day:0,moves:[step(a)]},{day:1,moves:[step(b)]}]});
+assert.equal(weeklyPairs(plan(2,4)).length,0);
+assert.equal(weeklyPairs(plan(83,23)).length,0);
+assert.equal(weeklyPairs(plan(83,20)).length,0);
+assert.equal(weeklyPairs(plan(39,4)).length,0);
+assert.equal(weeklyPairs(plan(17,16)).length,0);
+assert.equal(weeklyPairs(plan(20,6)).length,1);
+assert.deepEqual(weeklyPairs(plan(20,6))[0].names,["肩部（三角肌中束）"]);
+assert.deepEqual(weeklyPairs(plan(2,48))[0].names,["手臂（肱二头肌）"]);
+assert.equal(datePairs(plan(2,48),[today],today,{}).length,0);
+const previous={[yesterday]:quick};
+assert.deepEqual(datePairs(plan(2,4),[today],today,previous)[0].names,["手臂"]);
+assert.equal(datePairs(plan(2,4),[today],today,{[yesterday]:{...quick,moves:[step(2)]}}).length,0);
+assert(view(Recovery,{pairs:weeklyPairs(plan(23,76))}).includes("三角肌后束"));
+console.log("Passed: muscle focus totals, separate assisted sets, no invented detail for quick logs and adjacent-day primary muscle matching.");
