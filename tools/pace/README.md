@@ -1,10 +1,18 @@
 # PACE · 训练日志
 
-[打开 PACE](https://pace-journal.iron-cold.chatgpt.site/) · [免登录看动作图解](https://pace-journal.iron-cold.chatgpt.site/#moves) · [本地运行](#本地运行) · [自行部署](#自行部署)
+[打开 PACE](https://pace-journal.iron-cold.chatgpt.site/) · [免登录打开肌群图谱](https://pace-journal.iron-cold.chatgpt.site/#muscles) · [动作图解](https://pace-journal.iron-cold.chatgpt.site/#moves) · [本地运行](#本地运行) · [自行部署](#自行部署)
 
 **把在健身房里最常做的事放到一屏。** 今天练什么、上一组多重、还要休息多久，都能在手机上完成。支持月青浅色和深色外观。
 
 PACE is a mobile-first training journal for strength workouts, GPS runs and guided mobility. Explore the illustrated exercise library without signing in. Create an account to sync your plan and completed workouts. This folder contains the standalone React, TypeScript and Cloudflare Workers + D1 edition.
+
+## 先看动作练到哪里
+
+[![反向蝴蝶机飞鸟的两步图解，正背面标出三角肌后束和辅助肌群](muscle-map.png)](https://pace-journal.iron-cold.chatgpt.site/#muscles)
+
+- **从位置找动作**　进入「动作库 → 肌群图谱」，点正面或背面，或用下方按钮选择肌群，再查看匹配的主练动作。
+- **从动作看位置**　打开动作详情，月青色表示主练，琥珀色表示辅助。点图或下方肌群名称可放大，点「全身」还原。虚线标注部分深层肌肉的大致位置。
+- **把图用在计划里**　展开「细分肌群」后可以直接点选或取消。可选范围随训练部位和器材变化。周报按已记录动作高亮，同一肌群同时主练和辅助时优先展示主练，表格保留两列组数。
 
 ## 从一次肩臂训练开始
 
@@ -57,6 +65,8 @@ npm run dev
 
 ## 自行部署
 
+当前公开体验站单独发布。提交本仓库不会自动更新体验站，自行部署会使用你自己的数据库。
+
 本目录可独立部署到自己的 Cloudflare 账号。线上托管版使用相同的训练界面和账号逻辑，构建入口不同。仓库不含实际用户记录、数据库 ID 或部署密钥。
 
 1. 在本目录完成依赖安装和测试，登录自己的 Cloudflare 账户并创建 D1。
@@ -76,6 +86,7 @@ npm run dev
 
 | 路径 | 内容 |
 | --- | --- |
+| [app/figure.ts](app/figure.ts) · [app/anatomy.tsx](app/anatomy.tsx) | 正背面矢量图、肌群定位和主辅高亮 |
 | [app/fitness.ts](app/fitness.ts) · [app/muscles.ts](app/muscles.ts) | 动作、肌群标签、常用别名和计划生成 |
 | [app/planner.tsx](app/planner.tsx) · [app/calendar-plan.ts](app/calendar-plan.ts) | 每周计划、器材过滤和单次调整 |
 | [app/training.tsx](app/training.tsx) · [app/loads.ts](app/loads.ts) | 训练流程、滚轮、器材与重量记忆 |
@@ -85,5 +96,7 @@ npm run dev
 | [tests/](tests/) | 账号隔离、计划、负重、肌群覆盖、模拟 GPS 和数据导出等测试 |
 
 `npm test` 使用合成记录和内存 SQLite，不接触线上账号。`npm run build` 做类型检查和生产构建。定位测试使用模拟采样，实际手机的锁屏、后台音频与定位精度仍需实机验证。
+
+图谱按常见体表位置绘制，部分肌群采用代表区域。参考 [OpenStax 上肢肌群](https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs)、[Cleveland Clinic 三角肌](https://my.clevelandclinic.org/health/body/21875-deltoid-muscles)和[腹部肌群](https://my.clevelandclinic.org/health/body/21755-abdominal-muscles)。
 
 [返回 Lune's AI Library](../../README.md)
