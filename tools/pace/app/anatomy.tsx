@@ -1,81 +1,116 @@
-import {useId} from 'react';
-import {parts} from './fitness';
-export function Anatomy({groups}:{groups:number[]}){
-  const key=useId().replaceAll(":","");
-  const gray="url(#"+key+"g)",green="url(#"+key+"l)";
-  const color=(id:number)=> groups.includes(id)?green:gray;
-  function half(back:boolean){
-    return <>
-      <path d="M0 35L9 27L11 38L22 44L9 50L0 49" fill="#505255"/>
-      <path d="M0 48L10 31L12 39L26 44L20 47L5 49L0 54" fill={back?color(2):gray}/>
-      <path d="M12 39Q16 44 33 45L21 47L5 49Z" fill={color(2)}/>
-      <g fill={color(3)}>
-        <path d="M20 48Q30 41 40 50Q46 55 47 72Q41 67 34 68Q29 56 20 48Z"/>
-        <path d={back?"M16 51Q25 44 35 55L39 65L30 61Z":"M26 48Q39 48 43 61L38 60Z"} opacity=".65"/>
-      </g>
-      <g fill={color(1)}>
-      {back?<>
-        <path d="M34 63Q42 66 47 72L50 95L44 102L39 88L34 82Z"/>
-        <path d="M33 65Q31 77 36 89L42 102L42 88L39 72Z"/>
-        <path d="M48 76Q53 84 52 98L48 94Z"/>
-      </>:<>
-        <path d="M34 66Q43 64 47 75L47 95L43 103Q31 90 34 66Z"/>
-        <path d="M47 72Q52 80 51 94L48 98Z"/>
-        <path d="M33 71Q30 87 40 98Q35 88 33 71Z"/>
-      </>}
-      </g>
-      <g fill={gray}>
-        <path d="M51 93Q59 101 59 117L64 138L58 140L44 110Z"/>
-        <path d="M43 99Q40 106 46 117L58 140Q54 124 51 113Z"/>
-        <path d="M51 93Q55 104 54 111L62 136L55 119L48 102Z" opacity=".7"/>
-        <path d="M58 140L64 137L71 145L72 155L70 160L68 151L67 164L65 165L64 153L62 163L60 161L59 147L55 151L54 148Z"/>
-      </g>
-      {back?<>
-        <path d="M0 45L10 35Q13 43 24 48L11 62L0 88Z" fill={color(2)}/>
-        <path d="M21 49L34 63L32 75L23 68L10 64Z" fill={color(2)}/>
-        <path d="M10 63L31 73L33 82L25 98L15 108L3 119L2 85Z" fill={color(2)}/>
-        <path d="M32 83L26 100L24 116L14 128L4 128L11 109L22 101Z" fill={color(2)}/>
-        <path d="M1 89L10 116L12 126L1 139Z" fill={color(2)}/>
-        <path d="M25 104L25 122L19 132L10 131L21 116Z" fill={color(5)}/>
-        <path d="M1 139Q18 120 25 125Q31 131 31 152Q28 165 6 161L1 156Z" fill={color(4)}/>
-        <path d="M31 155Q33 176 29 189L24 212L15 189L20 167Z" fill={color(4)}/>
-        <path d="M5 160Q17 165 23 160L18 184L21 201L15 220L9 189Z" fill={color(4)}/>
-        <path d="M1 157L7 162L12 187L13 210L7 199L4 179Z" fill={color(4)}/>
-        <path d="M8 199L16 214L23 201L25 222L18 235L9 226Z" fill="#525558"/>
-        <path d="M16 214Q5 225 8 245Q12 255 18 252L20 234Z" fill={color(4)}/>
-        <path d="M20 216Q29 224 30 239L26 260L20 253L18 232Z" fill={color(4)}/>
-        <path d="M9 247L17 255L23 250L28 253L23 278L24 287L14 288L14 270Z" fill={gray}/>
-      </>:<>
-        <path d="M32 69L33 83L26 99L21 119L10 124L9 82Z" fill={color(2)}/>
-        <path d="M24 87L25 108L24 121L16 132L7 135L13 99Z" fill={color(5)}/>
-        {[0,1,2].map(j=><path key={j} d="M13 83L29 74L26 83L15 92Z" transform={'translate('+(-j*.7)+' '+(j*8)+')'} fill={color(5)}/>)}
-        {[0,1,2].map(j=><path key={j} d="M1 80L12 78L15 84L13 92L1 93Z" transform={'translate(0 '+(j*13)+')'} fill={color(5)}/>)}
-        <path d="M1 119L12 118L9 130L3 141H1Z" fill={color(5)}/>
-        <path d="M1 54Q10 47 21 49L34 65Q27 82 7 79L1 76Z" fill={color(0)}/>
-        <path d="M22 118L28 125L26 140L4 162L0 157L0 141Z" fill="#46484b"/>
-        <path d="M25 127Q34 143 33 171L25 206L21 195L21 168Z" fill={color(4)}/>
-        <path d="M24 133Q13 139 10 163L19 199Q31 178 24 133Z" fill={color(4)}/>
-        <path d="M10 152L3 160L5 183L10 204L16 201L13 174Z" fill={color(4)}/>
-        <path d="M9 168Q18 190 17 202L13 211L8 204L6 190Z" fill={color(4)}/>
-        <path d="M11 204L19 199L25 204L25 217L21 227L11 219Z" fill="#55585d"/>
-        <path d="M12 209L19 206L23 211L20 221L15 221Z" fill={gray}/>
-        <path d="M11 218Q5 231 7 244L14 269L14 247Z" fill={color(4)}/>
-        <path d="M23 219Q30 230 29 246L23 269L23 282L17 285L15 255L14 225L20 252Z" fill={gray}/>
-        <path d="M24 218Q33 229 27 250L22 267L20 251Z" fill={color(4)}/>
-        <path d="M12 225L17 267L21 282L14 283L14 261Z" fill="#64666a"/>
-      </>}
-      <path d={back?"M15 278H23L28 288L32 296L29 299L16 298L13 292Z":"M14 275L24 276L25 286L34 298Q34 302 27 302L16 299L12 295Z"} fill={gray}/>
-    </>
-  }
-  return <svg className="anatomy" viewBox="0 0 326 310" role="img" aria-label={"训练部位 "+groups.map(g=>parts[g]).join("、")}>
-    <defs>
-      <linearGradient id={key+"g"} x1="0" x2="1" y2=".5"><stop stopColor="var(--an1)"/><stop offset=".65" stopColor="var(--an2)"/><stop offset="1" stopColor="var(--an1)"/></linearGradient>
-      <linearGradient id={key+"l"} x1="0" x2="1" y2=".52"><stop stopColor="var(--muscle1)"/><stop offset=".65" stopColor="var(--muscle2)"/><stop offset="1" stopColor="var(--muscle1)"/></linearGradient>
-    </defs>
-    {[false,true].map((back,i)=><g key={i} transform={'translate('+(81+164*i)+' 2)'} stroke="var(--an-edge)" strokeWidth="1.16" strokeLinejoin="round">
-      <g>{half(back)}</g><g transform="scale(-1 1)">{half(back)}</g>
-      <path fill={gray} d="M0 2C-10 2 -14 8 -13 19Q-17 16 -14 25L-11 28L-9 34L-4 39H4L9 34L11 28L14 25Q17 16 13 19C14 8 10 2 0 2Z"/>
-      {back&&<path fill="#5b5e62" d="M-11 27Q0 34 11 27L8 38L0 47L-8 38Z"/>}
-    </g>)}
-  </svg>;
+"use client";
+import {useId,useState} from "react";
+import {Maximize2,Minimize2} from "lucide-react";
+import {regions} from "./muscles";
+import {plates} from "./figure";
+import "./anatomy.css";
+
+const muscles=regions.flat();
+const landmarks=[
+ "锁骨下方，沿着上胸向腋前延伸","胸前中下部，向上臂内侧汇拢",
+ "上臂正面，屈肘时隆起的位置","上臂背面，肩和肘之间","肱二头肌深面，靠近肘部两侧","肘与手腕之间",
+ "后背两侧，从腋下延伸至腰部","颈后至肩、背部中线两侧","肩胛骨内缘与脊柱之间，位于斜方肌深面","沿着脊柱两侧纵向分布",
+ "肩膀前侧，靠近上胸","肩峰下方，肩膀最外侧","肩膀后侧，靠近肩胛骨","环绕肩关节，图中标出肩胛骨后侧的代表区域","分布在肩胛骨周围，图中以前锯肌等区域示意",
+ "大腿正面，从髋部下方向膝盖汇拢","大腿背面，从臀下方向膝后延伸","臀部后侧的主要隆起","臀部外上方，靠近髋部外侧","大腿内侧","膝盖下方，以小腿后侧为主",
+ "腹部正中，沿中线两侧纵向排列","腹部两侧，从下肋延伸到骨盆","腹壁深层，像腰带一样环绕腹部","髋关节前方，从骨盆延伸至大腿上端"
+];
+const rearView=new Set([3,6,7,8,9,12,13,16,17,18,20]);
+const level=[62,65,82,82,94,114,93,64,63,109,57,57,57,65,85,170,175,144,132,166,235,108,108,107,138];
+const behind=new Set([4,8,13,23,24]);
+const palette=[
+ ["#5c6266","#eff1f1","#9da4a8","#43494d"],
+ ["#01565c","#55e4d0","#0daea6","#015e61"],
+ ["#a65313","#ffdb83","#ffb848","#a95818"],
+ ["#373e43","#a0a9ac","#70787e","#32393d"],
+];
+type Diagram={
+ groups?:number[];main?:string[];assist?:string[];
+ focus?:string;pickable?:string[];onPick?:(muscle:string)=>void;
+};
+
+function face(back:boolean,fill:string){
+ return <g stroke="#3b4247" strokeWidth=".82" strokeLinejoin="round" pointerEvents="none">
+   <path fill={fill} d="M0 2Q15 2 13 19Q16 16 14 24L12 27Q11 34 5 38Q0 41 -5 38Q-11 34 -12 27L-14 24Q-16 16 -13 19Q-15 2 0 2Z"/>
+   <path fill="#414649" d={back?"M-12 20Q-16 1 0 2Q16 1 12 20L9 27Q0 31 -9 27Z":"M-13 20Q-14 15 -13 10L-15 8L-10 7L-11 4L-5 5L-4 2L1 3L7 2L10 6Q15 6 13 17L11 21L10 13L5 12L0 14L-7 12L-10 14L-11 21Z"}/>
+   {!back&&<path d="M-10 20L-3 22L-6 23L-9 22M10 20L3 22L6 23L9 22M1 22L2 28L-2 28M-4 32L0 31.4L4 32M-10 26L-6 28L-7 32M10 26L6 28L7 32" fill="none" opacity=".75"/>}
+ </g>
+}
+
+export function Anatomy({groups=[],main=[],assist=[],focus="",pickable,onPick}:Diagram){
+ const key="body"+useId().replace(/[^a-zA-Z0-9_-]/g,"");
+ const paint=(i:number)=>"url(#"+key+i+")";
+ const active=main.length?main:groups.flatMap(n=>regions[n]??[]);
+ const selected=muscles.indexOf(focus);
+ const zoom=selected<0?1:2.55;
+ const center=rearView.has(selected)?246:82;
+ const offset=selected<0?"translate(0px,0px) scale(1)":"translate("+(164-center*zoom)+"px,"+(155-(level[selected]+2)*zoom)+"px) scale("+zoom+")";
+ function half(view:number){
+   return plates[view].map(([n,shape,lines,projection],i)=>{
+     const name=muscles[n],role=n<0?"rest":active.includes(name)?"main":assist.includes(name)?"assist":"rest";
+     const highlighted=selected===n&&n>=0;
+     if(projection&&role==="rest"&&!highlighted)return null;
+     const canTap=!!onPick&&n>=0&&(!pickable||pickable.includes(name));
+     const index=role==="main"?1:role==="assist"?2:3;
+     const color=highlighted&&role==="rest"?0:index;
+     return <g key={i} data-muscle={name} data-role={role} className={canTap?"body-tap":undefined}
+       opacity={focus&&!highlighted&&role!=="rest" ? .53 : 1}
+       onClick={canTap?()=>onPick(name):undefined}>
+       {canTap&&<title>{name}</title>}
+       <path d={shape} fill={paint(color)} stroke={highlighted?"#fff":projection?"#f5ffff":"#242a30"} strokeWidth={highlighted?1.5:.76} strokeDasharray={projection?"2 1":undefined}/>
+       {lines&&<g fill="none" pointerEvents="none" strokeWidth=".49">
+         <path d={lines} transform="translate(0 -.42)" stroke="#fff" opacity=".36"/>
+         <path d={lines} stroke="#15191b" opacity=".46"/>
+       </g>}
+     </g>;
+   });
+ }
+ const desc=[active.length?"主练 "+active.join("、"):"",assist.length?"辅助 "+assist.filter(n=>!active.includes(n)).join("、"):""].filter(Boolean);
+ return <svg className="anatomy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 310" role="img" aria-label={["正背面肌群示意",...desc].join("，")}>
+   <defs>{palette.map((colors,i)=><linearGradient id={key+i} key={i} x1="0%" y1="25%" x2="100%" y2="43%">
+     {colors.map((c,j)=><stop key={j} offset={[0,.34,.65,1][j]} stopColor={c}/>)}
+   </linearGradient>)}</defs>
+   <g className="body-zoom" style={{transform:offset}} strokeLinecap="round" strokeLinejoin="round">
+   {[0,1].map(v=><g key={v} transform={"translate("+(82+v*164)+" 2)"}>
+     <ellipse cx="0" cy="299.5" rx="42" ry="3.5" fill="#263643" opacity=".12"/>
+     {[1,-1].map(s=><g key={s} transform={"scale("+s+" 1)"}>
+       <path fill="#393e42" d="M0 32L10 37L28 46L40 58L46 74L48 95L61 138L57 136L43 104L34 76L25 93L23 113L30 138L31 165L25 210L26 241L22 282L15 284L10 230L11 211L5 162L0 157Z"/>
+       {half(v)}
+     </g>)}
+     {face(v===1,paint(0))}
+   </g>)}
+   </g>
+ </svg>;
+}
+
+export function MuscleMap({groups=[],main=[],assist=[],onPick,pickable}:Diagram){
+ const [focused,inspect]=useState(""),[last,point]=useState("");
+ const primary=main.length?main:groups.flatMap(i=>regions[i]??[]);
+ const other=assist.filter(name=>!primary.includes(name));
+ const zoom=onPick&&!primary.includes(focused)?"":focused;
+ const active=zoom||(last&&onPick&&primary.includes(last)?last:"");
+ const i=muscles.indexOf(active);
+ const side=rearView.has(i)?"背面":"正面";
+ const kind=primary.includes(zoom)?(onPick?"已选":"主练"):other.includes(zoom)?"辅助":"位置参考";
+ function view(name:string){inspect(name===zoom?"":name);point("")}
+ function tap(name:string){
+   if(!onPick)return view(name);
+   point(name);inspect("");onPick(name);
+ }
+ function line(names:string[],kind:string,label:string){
+   if(!names.length)return null;
+   return <div className={"map-key "+kind}><strong><i/>{label}</strong><div>
+     {names.map(name=><button type="button" key={name} aria-label={(zoom===name?"还原":"定位")+name} aria-pressed={zoom===name} onClick={()=>view(name)}>{name}</button>)}
+   </div></div>
+ }
+ return <section className="muscle-map" aria-label="肌群位置">
+   <div className="map-stage">
+    <div className="map-orientation">{zoom?<span>{side} · {active} · {kind}</span>:<><span>正面</span><span>背面</span></>}</div>
+    <Anatomy main={primary} assist={other} focus={zoom} pickable={pickable} onPick={tap}/>
+    {zoom&&<button type="button" className="map-restore" onClick={()=>view(zoom)}><Minimize2 size={14}/>全身</button>}
+   </div>
+   <div className="map-info" aria-live="polite">{i>=0?<><b>{active}</b> · {landmarks[i]}{behind.has(i)?"（深层位置示意）":""}</>:<><Maximize2 size={13}/>{onPick?"点图选择肌群，点已选名称放大":"点图或肌群名称，放大查看位置"}</>}</div>
+   {line(primary,"direct",onPick?"已选":"主练")}
+   {line(other,"secondary","辅助")}
+   {[...primary,...other].some(n=>[8,23].includes(muscles.indexOf(n)))&&<small className="map-note">虚线表示深层肌群的大致位置。</small>}
+ </section>
 }

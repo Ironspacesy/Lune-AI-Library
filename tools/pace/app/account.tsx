@@ -13,20 +13,20 @@ const notices:Record<string,string>={
 function markChanged(){try{localStorage.setItem("pace:account-change",crypto.randomUUID())}catch{}}
 function Brand(){return <div className="brand"><svg viewBox="0 0 48 32" aria-hidden><path fill="currentColor" d="M0 30L15 2h8L8 30zm12 0L27 2h8L20 30zm12 0L39 2h8L32 30z"/></svg>PACE</div>}
 
-function PublicCatalogue(){
+function PublicCatalogue({loggedIn,map}:{loggedIn:boolean,map:boolean}){
  const [id,open]=useState<number|null>(null);
  return <main className="guest-moves">
-   <header><a href="#login" aria-label="返回登录"><ChevronLeft size={20}/>返回登录</a><Brand/></header>
+   <header><a href="#login"><ChevronLeft size={20}/>{loggedIn?"回到训练":"返回登录"}</a><Brand/></header>
    <h1>动作库</h1>
-   <Catalogue open={open}/>
+   <Catalogue open={open} showMap={map}/>
    {id!==null&&<MoveDetail id={id} close={()=>open(null)}/>}
  </main>
 }
 
 export default function AccountApp(){
- const [browse,showMoves]=useState(false);
+ const [browse,showMoves]=useState("");
  useEffect(()=>{
-    function route(){showMoves(location.hash==="#moves")}
+    function route(){showMoves(["#moves","#muscles"].includes(location.hash)?location.hash:"")}
     route();window.addEventListener("hashchange",route);
     return ()=>window.removeEventListener("hashchange",route);
  },[]);
@@ -89,8 +89,8 @@ export default function AccountApp(){
    if(!result.ok)throw Error();
    clearDrafts(current.id);switchTo(null);markChanged();
  }
+ if(browse)return <PublicCatalogue key={browse} loggedIn={!!member} map={browse==="#muscles"}/>;
  if(member)return <PACE key={member.id} member={member} logout={signout}/>;
- if(browse)return <PublicCatalogue/>;
  return <main className="account-screen">
   <section className="account-frame">
     <div className="signin-art"><Brand/><div><strong>训练日志</strong><p>力量训练　·　跑步　·　恢复</p></div></div>

@@ -1,17 +1,17 @@
 "use client";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {Footprints,Sun,Moon,CalendarDays,CalendarCheck,ClipboardList,Check,CheckCheck,ChevronRight,Settings2,Dumbbell,Plus,ChartColumn,Headphones,Timer,Play,Download,SlidersHorizontal,Clock3,Activity,Zap,Menu,Flame,AudioLines,Info,NotebookPen,CloudCheck,ChartNoAxesColumn,CalendarPlus,CalendarCheck2,LayoutGrid,CircleCheck,RefreshCw,Pencil,Music2,Smartphone,MapPin} from "lucide-react";
-import {type Plan,type Entry,type Step,todayKey,yearMonth,pad,weeks,parts,initial,title,groupList,shift,at,wd,dayStr,slotFor,weekStart,duration,gear,muscleNames} from "./fitness";
+import {type Plan,type Entry,type Step,todayKey,yearMonth,pad,weeks,parts,initial,title,groupList,shift,at,wd,dayStr,slotFor,weekStart,duration,gear} from "./fitness";
 import {Sheet,MoveDetail,Calendar,MoveRow,Catalogue,Precautions} from "./widgets";
 import {PlanView,SlotEditor,PlanForm} from "./planner";
 import {RecordForm,ExportForm,History,Performance} from "./records";
 import {Training,Player,TimerDialog,useTimer,clock,begin,type Workout,putLocal,getLocal} from "./training";
 import {Recovery,datePairs} from "./recovery";
 import {lastSessions} from "./loads";
-import {FocusDetail} from "./focus-detail";
+import {FocusDetail,muscleRows} from "./focus-detail";
 import {request,type Member} from "./session";
 import {LogOut} from "lucide-react";
-import {Anatomy} from "./anatomy";
+import {Anatomy,MuscleMap} from "./anatomy";
 import {type Activity as Event, type Run,type Drill,labels,newId,activityTitle,sessionTime} from "./activities";
 import {RunPage,LiveRun,RunForm,MobilityHistory} from "./running";
 import {MobilityCoach,WarmLinks} from "./mobility";
@@ -20,7 +20,7 @@ import {nextSession,missedBefore,transfer,undoDates} from "./calendar-plan";
 import {Reschedule,dateLabel} from "./reschedule";
 import {CalendarClock,ArrowRight,Undo2} from "lucide-react";
 import "./schedule.css";
-import {Pulse,Coach} from "./coach";
+import {Pulse,Coach,muscleHighlights} from "./coach";
 type Form={entry:Entry,mode:"quick"|"edit"|"session"|"past"};
 type Page="home"|"run"|"plan"|"library"|"history";
 type Panel="adjust"|"once"|"setup"|"coach"|"editor"|"export"|"prefs"|"muscles"|"choose"|"day"|"session"|"closed";
@@ -118,10 +118,13 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
  const missedGroups=catchup?groupList(slotFor(plan,missed)!.moves):[];
  const canUndo=!!plan.lastChange&&Object.keys(plan.lastChange).includes(day)&&!Object.keys(plan.lastChange).some(locked);
  const previewMoves=slotFor(plan,previewDate)?.moves||[];
- const moves=workout?.moves||(log?.moves.length?log.moves:previewMoves);
+ // A quick check-in has an empty move list. Never substitute the planned movements.
+ const moves=workout?.moves??log?.moves??previewMoves;
+ const highlights=useMemo(()=>muscleHighlights(muscleRows(moves)),[moves]);
  const targets=workout?groupList(workout.moves):log?log.groups:groupList(moves);
  const weekCount=Object.keys(logs).filter(d=>d>=weekStart(today)&&d<=today).length;
  const rest=!slot&&!workout&&!log;
+ const focusTitle=rest?"下次训练部位":log?"已练部位":workout?"本次计划部位":"今日计划部位";
  const heading=rest?"休息日":title(targets);
  function start(list:Step[]){if(!workout)setWorkout(begin(list,today,memory));setPanel("session")}
  function quick(date:string,past=false){
@@ -192,8 +195,8 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
        </section>
        <aside className="stack">
         <button className="panel block focus" onClick={()=>setPanel("muscles")}>
-           <div className="between"><h2>{rest?"下次训练部位":"训练部位"}</h2><span className="link">查看详情<ChevronRight/></span></div>
-           <div className="figures"><Anatomy groups={targets}/></div><div className="target-list">{targets.map(g=><span key={g}>{parts[g]}</span>)}</div>
+           <div className="between"><h2>{focusTitle}</h2><span className="link">查看详情<ChevronRight/></span></div>
+           <div className="figures"><Anatomy groups={moves.length?targets:[]} {...highlights}/></div><div className="target-list">{targets.map(g=><span key={g}>{parts[g]}</span>)}</div>
         </button>
         <button className="panel progress block" onClick={()=>navigate("history")}><div className="between"><h2>力量计划进度</h2><span><b>{weekCount}</b>{w.goal?" / "+w.goal:""} 天</span></div><div className="weekly-bars">{Array.from({length:w.goal},(_,i)=><i key={i} className={i<weekCount?"hit":""}/>)}</div></button>
        </aside>
@@ -225,7 +228,12 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
    {panel==="editor"&&<SlotEditor {...{plan,close,pending,logs,today}} day={editDay} save={savePlan} open={openDetail}/>}
    {panel==="adjust"&&<Reschedule {...{plan,today,locked,pending,editOnce,close,logs}} editRegular={edit} date={day} apply={savePlan}/>}
    {panel==="once"&&<SlotEditor {...{plan,close,pending,logs,today}} once={day} day={wd(day)} save={p=>savePlan(p,"已更新 "+dayStr(day)+" 的训练",day)} open={openDetail}/>}
-   {panel==="muscles"&&<Sheet name="训练部位" close={close} footer={<button className="btn primary full" onClick={setup}><SlidersHorizontal/>调整部位和频次</button>}><Anatomy groups={targets}/><FocusDetail moves={log&&!log.moves.length?[]:moves}/>{targets.map(g=><div className="preview-line" key={g}><b>{parts[g]}</b><span>{muscleNames[g]}</span></div>)}<p className="hint">高亮表示本次训练的目标区域。具体发力方式可在动作详情中查看。</p><Recovery groups={targets}/><Precautions/></Sheet>}
+   {panel==="muscles"&&<Sheet name={focusTitle} close={close} footer={<button className="btn primary full" onClick={setup}><SlidersHorizontal/>调整部位和频次</button>}>
+     {!moves.length&&<p className="hint">本次打卡只记录了{targets.map(g=>parts[g]).join("、")}，没有标记具体肌群。</p>}
+     <MuscleMap {...highlights}/>
+     {moves.length>0&&<FocusDetail moves={moves}/>}
+     <Recovery groups={targets}/><Precautions/>
+   </Sheet>}
    {panel==="choose"&&<Sheet name="选择今天的训练" close={close}>{plan.slots.map(s=><button key={s.day} className="day-row" onClick={()=>start(s.moves)}><div className="flex1"><b>{title(groupList(s.moves))}</b><small>周{weeks[s.day]}计划 · {s.moves.length} 个动作</small></div><Play size={19}/></button>)}<Recovery groups={plan.groups}/><p className="hint">自主训练不会更改每周安排。</p></Sheet>}
    {panel==="day"&&<Sheet name={dateLabel(day)} close={close} footer={<>
       {day<=today&&<button className="btn soft" onClick={()=>manual(day)}>补记跑步</button>}

@@ -1,6 +1,8 @@
 "use client";
 import React,{useRef,useEffect,useState} from "react";
 import {X,ChevronLeft,ChevronRight,Check,ShieldCheck,Info,Search,Minus,Plus,CirclePlay,Dumbbell,CalendarDays,Clock3,CheckCheck} from "lucide-react";
+import {MuscleMap} from "./anatomy";
+import {PersonStanding} from "lucide-react";
 import {regions,primary,secondary} from "./muscles";
 import "./targets.css";
 import {ShowMove} from "./form-guide";
@@ -35,10 +37,7 @@ export function MoveDetail({id,close}:{id:number,close:()=>void}){
   return <Sheet name={m.name} close={close}>
     <ShowMove exercise={m}/>
     <div className="inline kit"><span className="tag">{parts[m.part]}</span><Dumbbell size={18}/>{m.kit}</div>
-    <dl className="muscle-facts">
-      <dt>主练</dt><dd>{primary(id).join("、")}</dd>
-      {!!secondary(id).length&&<><dt>辅助</dt><dd>{secondary(id).join("、")}</dd></>}
-    </dl>
+    <MuscleMap main={primary(id)} assist={secondary(id)}/>
     <h3>动作要领</h3><ol className="steps">{m.cues.map(c=><li key={c}>{c}</li>)}</ol>
     <section className="notice"><h4><Info size={18}/>注意事项</h4><p>{m.warning}</p></section>
     {m.demo&&<a className="btn line full" target="_blank" rel="noreferrer" href={mayo+"multimedia/"+m.demo}><CirclePlay/>查看 Mayo Clinic 中文示范</a>}
@@ -63,12 +62,40 @@ export function Calendar({month,setMonth,plan,today,logs,onDay,activities}:{acti
     <div className="legend"><span><i className="complete"><Check size={10} strokeWidth={3.5}/></i>已打卡</span><span><i className="scheduled"/>计划日</span><span><i className="now"/>今天</span></div>
   </section>
 }
-export function Catalogue({open,choose,current=[],maxGear=2}:{open:(n:number)=>void,choose?:(id:number)=>void,current?:number[],maxGear?:number}){
+function MuscleBrowser({initial,level,apply,close}:{initial:string,level:number,apply:(name:string)=>void,close:()=>void}){
+  const [name,select]=useState(initial||"三角肌后束");
+  const part=regions.findIndex(names=>names.includes(name));
+  const count=findMoves("",part,-1,level,name).length;
+  return <Sheet name="肌群图谱" close={close} footer={<button className="btn primary full" disabled={!count} onClick={()=>apply(name)}>{count?"查看 "+count+" 个主练动作":"当前器材没有匹配动作"}<ChevronRight size={16}/></button>}>
+   <div className="map-pick">
+    <MuscleMap main={[name]} onPick={select}/>
+    <div className="filters" aria-label="按部位定位">{parts.map((p,i)=><button type="button" key={p} aria-pressed={i===part} onClick={()=>select(regions[i][0])}>{p}</button>)}</div>
+    <div className="target-chips">{regions[part].map(t=><button type="button" key={t} aria-pressed={t===name} onClick={()=>select(t)}>{t}</button>)}</div>
+   </div>
+  </Sheet>
+}
+export function Catalogue({open,choose,current=[],maxGear=2,showMap=false}:{showMap?:boolean,open:(n:number)=>void,choose?:(id:number)=>void,current?:number[],maxGear?:number}){
   const [filter,setFilter]=useState(-1),[keyword,search]=useState(""),[kit,setKit]=useState(-1);
   const [target,focus]=useState("");
+  const [mapping,explore]=useState(showMap);
+  useEffect(()=>{
+    if(!showMap)return;
+    function reopen(){if(location.hash==="#muscles")explore(true)}
+    window.addEventListener("hashchange",reopen);
+    return ()=>window.removeEventListener("hashchange",reopen);
+  },[showMap]);
+  function dismiss(){
+    explore(false);
+    if(location.hash==="#muscles")history.replaceState(history.state,"","#moves");
+  }
+  function narrow(name:string){
+    setFilter(regions.findIndex(names=>names.includes(name)));
+    search("");setKit(-1);focus(name);dismiss();
+  }
   const list=findMoves(keyword,filter,kit,maxGear,target);
   return <div className={choose?"catalog select-moves":"catalog"}>
-    <div className="tool-row"><label className="search"><Search size={20}/><input type="search" placeholder="搜索动作、肌群或器材" aria-label="搜索动作" value={keyword} onChange={e=>search(e.target.value)}/></label>
+    {mapping&&<MuscleBrowser initial={target||(filter>=0?regions[filter][0]:"")} level={maxGear} apply={narrow} close={dismiss}/>}
+    <div className="tool-row"><div className="lookup"><label className="search"><Search size={20}/><input type="search" placeholder="搜索动作、肌群或器材" aria-label="搜索动作" value={keyword} onChange={e=>search(e.target.value)}/></label><button type="button" className="body-browse" onClick={()=>explore(true)}><PersonStanding size={20}/>肌群图谱</button></div>
       <div className="choice">{["全部器材","徒手","哑铃","健身房"].slice(0,maxGear+2).map((x,i)=><button key={x} onClick={()=>setKit(i-1)} aria-pressed={i-1===kit}>{x}</button>)}</div></div>
     <div className="filters">{["全部",...parts].map((x,i)=><button key={x} aria-pressed={filter===i-1} onClick={()=>{focus("");setFilter(i-1)}}>{x}</button>)}</div>
     {filter!==-1&&<div className="target-chips target-filter" role="group" aria-label={parts[filter]+"主练肌群"}>

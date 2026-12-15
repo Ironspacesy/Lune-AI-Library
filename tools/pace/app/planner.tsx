@@ -5,17 +5,25 @@ import {Sheet,SelectGroups,Catalogue,Stepper,Precautions} from "./widgets";
 import {type Step,type Plan,type Slot,type Entry,groupList,parts,title,gear,dayStr,wd,weeks,weekStart,shift,step,slotFor,exercises,dayChoices,generate,duration,compatibleTargets,targetList} from "./fitness";
 import {changeDates,datesOf} from "./calendar-plan";
 import {Recovery,weeklyPairs,datePairs} from "./recovery";
-import {Anatomy} from "./anatomy";
+import {MuscleMap} from "./anatomy";
+import {muscleHighlights} from "./coach";
+import {muscleRows} from "./focus-detail";
 import {regions,primary} from "./muscles";
 import "./targets.css";
 type Props={plan:Plan,today:string,save:(p:Plan)=>void,pending:boolean,close:()=>void};
 function FocusPicker({groups,targets,change,level}:{groups:number[],targets:string[],change:(v:string[])=>void,level:number}){
+  const [expanded,setExpanded]=useState(false);
   const available=compatibleTargets(groups,level,regions.flat());
   const blocked=targets.filter(n=>!available.includes(n));
+  function toggle(name:string){
+    if(targets.includes(name))change(targets.filter(n=>n!==name));
+    else if(available.includes(name))change([...targets,name]);
+  }
   return <>
-    <details className="target-picker">
-      <summary><span>细分肌群</span><small>{targets.length?targets.join("、"):"可选 · 按部位细分"}</small></summary>
-      <p>可多选。选中后，这个部位只安排主练所选肌群的动作。</p>
+    <details className="target-picker" onToggle={e=>setExpanded(e.currentTarget.open)}>
+      <summary><span>细分肌群</span><small>{targets.length?targets.join("、"):"可选 · 点图选肌群"}</small></summary>
+      <p>按已选部位和器材筛选。可多选，再点一次取消。</p>
+      {expanded&&<MuscleMap main={targets} onPick={toggle} pickable={[...available,...blocked]}/>}
       {groups.slice().sort((a,b)=>a-b).map(g=>{
         const names=regions[g],all=targets.filter(n=>!names.includes(n));
         return <div className="target-line" key={g}>
@@ -24,7 +32,7 @@ function FocusPicker({groups,targets,change,level}:{groups:number[],targets:stri
           <div className="target-chips">{names.map(n=>{
             const on=targets.includes(n),can=available.includes(n);
             const why=can?"":exercises.some(e=>e.level===1&&primary(e.id).includes(n))?"需哑铃":"需健身房";
-            return <button key={n} aria-pressed={on} disabled={!can&&!on} onClick={()=>change(on?targets.filter(t=>n!==t):[...targets,n])}>
+            return <button key={n} aria-pressed={on} disabled={!can&&!on} onClick={()=>toggle(n)}>
               {on&&<Check size={14}/>}{n}{why&&<small>{why}</small>}
             </button>
           })}</div>
@@ -94,6 +102,7 @@ export function SlotEditor({plan,day,save,pending,close,open,once,logs,today}:Pr
 export function PlanView({plan,edit,setup,today,onDay,logs}:{plan:Plan,edit:(day:number)=>void,setup:()=>void,today:string,onDay:(d:string)=>void,logs:Record<string,Entry>}){
   const [offset,setOffset]=useState(0);
   const days=datesOf(shift(today,offset*7));
+  const highlights=muscleHighlights(muscleRows(plan.slots.flatMap(s=>s.moves)));
   return <div className="dashboard"><section className="panel block week-plan">
     <div className="between week-heading"><h2>{offset?dayStr(days[0])+" – "+dayStr(days[6]):"本周安排"}</h2>
       <div className="inline"><button className="icon" onClick={()=>setOffset(offset-1)} aria-label="上一周"><ChevronLeft/></button>
@@ -113,7 +122,8 @@ export function PlanView({plan,edit,setup,today,onDay,logs}:{plan:Plan,edit:(day
     <div className="stack"><section className="panel block"><div className="between"><h2>固定周计划</h2><span className="muted">{gear[plan.level]}</span></div>
     {!!plan.targets?.length&&<small className="target-sub">重点 · {plan.targets.join("、")}</small>}
     {plan.slots.slice().sort((a,b)=>a.day-b.day).map(s=><button className="pref" key={s.day} onClick={()=>edit(s.day)}>周{weeks[s.day]}　{title(groupList(s.moves))}<ChevronRight/></button>)}
-    <Anatomy groups={plan.groups}/><div className="target-list">{plan.groups.map(g=><span key={g}>{parts[g]}</span>)}</div><button className="btn soft full" onClick={setup}><SlidersHorizontal/>调整部位和频次</button></section>
+    <MuscleMap {...highlights}/>
+    <div className="target-list">{plan.groups.map(g=><span key={g}>{parts[g]}</span>)}</div><button className="btn soft full" onClick={setup}><SlidersHorizontal/>调整部位和频次</button></section>
     <Precautions/></div>
   </div>
 }

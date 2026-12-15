@@ -3,10 +3,17 @@ import {Check,ChevronRight,Activity,Info,CalendarDays,Footprints,Trophy,HeartPul
 import {type Plan,type Entry,dayStr,parts,slotFor,weeks,shift} from "./fitness";
 import {sessionTime,km,type Activity as Item} from "./activities";
 import {Sheet} from "./widgets";
-import {Anatomy} from "./anatomy";
+import {MuscleMap} from "./anatomy";
 import {report} from "./week";
 import {muscleRows,MuscleTable} from "./focus-detail";
 export type Week=ReturnType<typeof report>;
+// Each area gets one colour. The table keeps both counts when roles overlap.
+export function muscleHighlights(rows:ReturnType<typeof muscleRows>){
+ return {
+   main:rows.filter(r=>r.main>0).map(r=>r.name),
+   assist:rows.filter(r=>r.assist>0&&!r.main).map(r=>r.name)
+ };
+}
 const effects=[
  "卧推、俯卧撑等推的动作训练胸大肌，帮助你把重物从身前推开。",
  "弯举训练屈肘，下压训练伸肘，分别帮助提起物品和推起身体。",
@@ -35,8 +42,9 @@ export function Coach({w,interval,choose,close}:{w:Week,interval:number,choose:(
    <div className="preview-line"><b>跑步</b><small>{w.runs.length} 次 · {km(distance)} km</small></div>
    <div className="preview-line"><b>热身与拉伸</b><small>{sessionTime(w.drills)} · 另计时长</small></div>
    <h3>本周练了哪里</h3>
-   <Anatomy groups={w.focus.map((f,i)=>f.days?i:-1).filter(i=>i!==-1)}/>
-   <p className="hint">点开部位，查看各肌群的主练和辅助组数。</p>
+   <MuscleMap {...muscleHighlights(rows)}/>
+   <p className="hint">{rows.length?"点开下方部位查看组数。同一肌群既有主练又有辅助时，图上优先标出主练。":"本周还没有记录具体的力量动作。"}</p>
+   {w.lifts.some(l=>!l.moves.length)&&<p className="hint">快速打卡只记部位，不在图上推测具体肌群。</p>}
    {w.focus.map((f,i)=>{
      const region=rows.filter(row=>row.part===i);
      const assistedOnly=!f.days&&region.some(r=>r.assist);
