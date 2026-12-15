@@ -24,6 +24,10 @@ Lune's AI Library is a personal archive and an open lab for AI workflows, reusab
 - **Prefer iteration over perfection.** Use review and feedback to improve the work over time.
 - **Preserve and share the method.** Record what worked, what failed, and what others can reuse.
 
+### Runnable tools
+
+- [PACE · Training journal](tools/pace/README.md) — Plan strength workouts by muscle group, track sets and GPS runs, and export a weekly record for review. Built with React, Cloudflare Workers and D1.
+
 ### Available workflows
 
 | Workflow | What it covers | Version |
@@ -76,6 +80,10 @@ Lune's AI Library（个人 AI 实践库）是一份个人知识档案，也是�
 - **用工程方法支持创造。** 让流程可以复现，版本可以追踪，结果可以验证。
 - **用迭代改进作品。** 通过审阅和反馈持续调整。
 - **保存并分享方法。** 记录有效做法、失败情境，以及别人可以复用的经验。
+
+### 可运行工具
+
+- [PACE · 训练日志](tools/pace/README.md) — 按细分肌群排课，记录每组重量、跑步配速和热身拉伸，查看周报并导出给 AI 分析。支持手机浏览器。
 
 ### 已收录工作流
 

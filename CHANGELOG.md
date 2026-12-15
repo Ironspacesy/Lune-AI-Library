@@ -1,5 +1,10 @@
 # Changelog / 更新日志
 
+## PACE v1.0.0 · 2026-12-15
+
+- Added [PACE](tools/pace/README.md), a mobile training journal with 124 illustrated exercises, 25 muscle targets, individual accounts, GPS runs, exports and a Cloudflare deployment guide.
+  新增 [PACE 训练日志](tools/pace/README.md)，含 124 个图解动作、25 个细分肌群、独立账号、定位跑步、训练数据导出和 Cloudflare 部署说明。
+
 ## v0.1.0 · 2026-11-24
 
 ### Added / 新增
