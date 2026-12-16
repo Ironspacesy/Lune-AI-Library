@@ -137,10 +137,12 @@ ex(32,"自阻力弯举",1,0,"徒手",10,"一侧上臂贴身，手心朝上，另
 // kg remains the comparable total for barbells, irrespective of input mode.
 export type Load = {mode:"direct"|"plates";bar:number;increment:number};
 export type SetData = {reps:number;kg?:number;load?:Load};
-export type Step = {id:number,sets:number,reps:number,details?:SetData[]};
+// In a log only, reps === 0 denotes a quick note and sets === 0 means unreported.
+export type Step = {roughMinutes?:number,id:number,sets:number,reps:number,details?:SetData[]};
 export type Slot = {day:number, moves:Step[]};
-export type Plan = {targets?:string[],start:string,level:number,groups:number[],slots:Slot[],sets:number,exceptions?:Record<string,Step[]>,lastChange?:Record<string,Step[]|null>};
-export type Entry = {date:string,groups:number[],minutes:number,note:string,moves:Step[]};
+export type Effort = "light"|"normal"|"hard";
+export type Plan = {minutes?:number,effort?:Effort,targets?:string[],start:string,level:number,groups:number[],slots:Slot[],sets:number,exceptions?:Record<string,Step[]>,lastChange?:Record<string,Step[]|null>};
+export type Entry = {effort?:Effort,ended?:string,date:string,groups:number[],minutes:number,note:string,moves:Step[]};
 export type Journal = {plan:Plan,logs:Record<string,Entry>};
 export const pad=(x:number)=>String(x).padStart(2,"0");
 export const todayKey=()=> new Date(Date.now()+28800000).toISOString().slice(0,10);
@@ -158,7 +160,18 @@ export function slotFor(p:Plan,k:string):Slot|undefined{
 }
 export const groupList=(moves:Step[])=>Array.from(new Set(moves.map(m=>exercises[m.id].part)));
 export const title=(g:number[])=>g.length===6?"全身训练":g.length===1?parts[g[0]]+"训练":g.map(x=>parts[x]).join(" + ");
-export const duration=(moves:Step[])=>5+Math.ceil(moves.reduce((sum,m)=>sum+m.sets*2.25,0)/5)*5;
+// Estimates include setup and a short warm-up. A single-sided rep is
+// repeated for the other side. Timed exercises are already in seconds.
+export function duration(moves:Step[]){
+  if(!moves.length)return 0;
+  let seconds=300;
+  for(const m of moves){
+    const unit=exercises[m.id].unit;
+    const work=m.reps*(unit.startsWith("秒")?1:3)*(unit.includes("侧")?2:1);
+    seconds+=40+work*m.sets+Math.max(0,m.sets-1)*90;
+  }
+  return Math.ceil(seconds/60);
+}
 export const step=(id:number,sets=2):Step=>({id,sets,reps:exercises[id].reps});
 export function dayChoices(day:number,n:number) {
   return Array.from({length:n},(_,i)=>(day+Math.floor(i*7/n))%7);

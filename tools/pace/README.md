@@ -1,10 +1,36 @@
 # PACE · 训练日志
 
-[打开 PACE](https://pace-journal.iron-cold.chatgpt.site/) · [免登录打开肌群图谱](https://pace-journal.iron-cold.chatgpt.site/#muscles) · [动作图解](https://pace-journal.iron-cold.chatgpt.site/#moves) · [本地运行](#本地运行) · [自行部署](#自行部署)
+[打开 PACE](https://pace-training-journal.lunelab.workers.dev/) · [免登录打开肌群图谱](https://pace-journal.iron-cold.chatgpt.site/#muscles) · [动作图解](https://pace-journal.iron-cold.chatgpt.site/#moves) · [本地运行](#本地运行) · [自行部署](#自行部署)
 
 **把在健身房里最常做的事放到一屏。** 今天练什么、上一组多重、还要休息多久，都能在手机上完成。支持月青浅色和深色外观。
 
 PACE is a mobile-first training journal for strength workouts, GPS runs and guided mobility. Explore the illustrated exercise library without signing in. Create an account to sync your plan and completed workouts. This folder contains the standalone React, TypeScript and Cloudflare Workers + D1 edition.
+
+## 小骨和肌群恢复图
+
+[免登录试一试小骨和恢复时间轴](https://pace-training-journal.lunelab.workers.dev/#buddy) · [进入个人训练日志](https://pace-training-journal.lunelab.workers.dev/)
+
+![小骨从骨架起步，手臂与腿先长出肌肉，也可以只练上身或均衡训练](buddy.png)
+
+- **快速打卡**　只选部位，或从当天计划和动作库中勾选实际做过的动作。可以单独填约几组、约几分钟、整体强度和结束时刻。没填组数会标为未知，没填总时长且每个动作都记了用时才会自动合计。精确记录的重量和次数记忆会保留。
+- **肌群恢复图**　在首页小骨旁切换，点正面、背面或分区列表中的 25 个肌群，查看主练、辅助、距上次训练和剩余参考时间。无记录为灰色，刚训练后优先休息为红色，到参考区间下限转黄，到上限转绿。展开「查看全部」并点选肌群可对比三档强度。
+- **制定计划**　可先点星期和训练部位，也可以直接从身体图多选。按每次 10–180 分钟、器材、组数和目标强度自动安排，优先考虑目标覆盖和当前恢复情况。选择日期进入单日动作编辑也能点图追加或重排，保存单日不会修改固定周计划。
+- **调整建议**　留出 5 分钟准备，按切换动作、组间 90 秒、每次约 3 秒及计时动作的目标秒数估算，单侧动作计两边。超时、单次训练量大、同一肌群间隔短会提示。出现建议仍可保存。器材不适用或超过单日 15 个动作导致目标未覆盖时，请调整选择。
+- **角色成长**　按最近 42 天的日志重算，胸、臂、背、肩、臀腿、核心各自变化。正常休息 7 天内不扣进度。步数与跑步有助于保持活力，同日仅取较大的游戏奖励，不计作力量训练。角色仅用于娱乐。
+
+参考间隔是应用的排课预设，不能判断组织损伤、实际增肌或是否完全恢复。实际打卡优先，没打卡的计划不会计入。只勾部位时整片粗估，没有结束时刻时按北京时间中午估算，未选强度按适中计算。时间重叠时保留剩余间隔最长的记录。重练同一肌群之间尽量留一个完整休息日。如仍明显酸痛、发力不稳，可延长休息。参考 [Mayo Clinic](https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/weight-training/art-20045842) 和[力竭训练与短期恢复研究](https://pubmed.ncbi.nlm.nih.gov/26667923/)，具体时长与颜色阈值见 [readiness.ts](app/readiness.ts)。
+
+### 旅行时带入步数
+
+打开「训练记录 → 步数与导入」，按天填总数，或导入最多 31 天的每日汇总。支持两列 CSV 或粘贴文本。
+
+```csv
+日期,步数
+2026-12-14,8420
+2026-12-15,12030
+```
+
+手机上的快捷指令也可将已去重的每日总数用「打开 URL」带入，例如 `https://你的域名/#steps=2026-12-15,12030`。使用日期和整数变量替换示例数字。在 PACE 确认账号、日期和总数后再保存。步数出现在链接片段中，请勿分享带数据的链接。无需给快捷指令账号密码或 API 密钥。网页不会在后台读取 Apple 健康或 Health Connect，不要直接汇总手机和手表的重复样本。
 
 ## 先看动作练到哪里
 
@@ -65,9 +91,9 @@ npm run dev
 
 ## 自行部署
 
-当前公开体验站单独发布。提交本仓库不会自动更新体验站，自行部署会使用你自己的数据库。
+原 ChatGPT 体验站单独发布。Cloudflare 版使用自己的数据库。在 Workers Builds 关联此仓库并启用生产分支自动部署后，向 `main` 推送会触发构建。根目录设为 `tools/pace`，构建命令留空，部署命令为 `npm run deploy`。部署成功后刷新网页即可。此版沿用原有 journal 表，无需重建 D1。
 
-本目录可独立部署到自己的 Cloudflare 账号。线上托管版使用相同的训练界面和账号逻辑，构建入口不同。仓库不含实际用户记录、数据库 ID 或部署密钥。
+本目录可独立部署到自己的 Cloudflare 账号。线上托管版使用相同的训练界面和账号逻辑，构建入口不同。仓库不含实际用户记录或部署密钥。复用仓库时务必替换自己的 D1 数据库 ID，令牌仅保存在 Cloudflare。
 
 1. 在本目录完成依赖安装和测试，登录自己的 Cloudflare 账户并创建 D1。
 

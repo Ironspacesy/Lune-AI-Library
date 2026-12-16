@@ -40,7 +40,7 @@ export function report(today:string,logs:Record<string,Entry>,activities:Activit
     const count=(list:{id:number,sets:number}[])=>list.filter(m=>exercises[m.id].part===i).reduce((n,m)=>n+m.sets,0);
     const sets=days.reduce((n,e)=>n+count(e.moves),0);
     const goal=planned.reduce((n,s)=>n+count(s.moves),0);
-    const unknown=days.filter(e=>!count(e.moves)).length;
+    const unknown=days.filter(e=>!count(e.moves)||e.moves.some(m=>exercises[m.id].part===i&&!m.sets)).length;
     return {part,days:days.length,sets,goal,unknown,ago:last?diff(last.date):null,progress:compare(entries,days,i)}
  });
  const trainedNames=focus.filter(f=>f.days).map(f=>f.part);

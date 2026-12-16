@@ -23,6 +23,17 @@ const palette=[
  ["#a65313","#ffdb83","#ffb848","#a95818"],
  ["#373e43","#a0a9ac","#70787e","#32393d"],
 ];
+const recoveryPalette=[
+ ...palette,
+ ["#8e303a","#ffad9e","#f35854","#9c2638"],
+ ["#9b6511","#ffe991","#ffc535","#b27206"],
+ ["#12663f","#94f1af","#30bd75","#166849"],
+];
+const swatch={gray:3,red:4,yellow:5,green:6};
+type RecoveryLayer={
+ states:Record<string,{color:keyof typeof swatch}>;
+ deep:boolean;
+};
 type Diagram={
  groups?:number[];main?:string[];assist?:string[];
  focus?:string;pickable?:string[];onPick?:(muscle:string)=>void;
@@ -36,7 +47,7 @@ function face(back:boolean,fill:string){
  </g>
 }
 
-export function Anatomy({groups=[],main=[],assist=[],focus="",pickable,onPick}:Diagram){
+export function Anatomy({groups=[],main=[],assist=[],focus="",pickable,onPick,recovery}:Diagram&{recovery?:RecoveryLayer}){
  const key="body"+useId().replace(/[^a-zA-Z0-9_-]/g,"");
  const paint=(i:number)=>"url(#"+key+i+")";
  const active=main.length?main:groups.flatMap(n=>regions[n]??[]);
@@ -44,15 +55,17 @@ export function Anatomy({groups=[],main=[],assist=[],focus="",pickable,onPick}:D
  const zoom=selected<0?1:2.55;
  const center=rearView.has(selected)?246:82;
  const offset=selected<0?"translate(0px,0px) scale(1)":"translate("+(164-center*zoom)+"px,"+(155-(level[selected]+2)*zoom)+"px) scale("+zoom+")";
- function half(view:number){
+ function half(view:number,side:number){
    return plates[view].map(([n,shape,lines,projection],i)=>{
      const name=muscles[n],role=n<0?"rest":active.includes(name)?"main":assist.includes(name)?"assist":"rest";
-     const highlighted=selected===n&&n>=0;
-     if(projection&&role==="rest"&&!highlighted)return null;
+     const highlighted=n>=0&&(selected===n||!!recovery&&role==="main");
+     // Keep superficial muscles tappable on the opposite side of the body.
+     if(projection&&(recovery?(!recovery.deep||side<0):role==="rest"&&!highlighted))return null;
      const canTap=!!onPick&&n>=0&&(!pickable||pickable.includes(name));
      const index=role==="main"?1:role==="assist"?2:3;
-     const color=highlighted&&role==="rest"?0:index;
-     return <g key={i} data-muscle={name} data-role={role} className={canTap?"body-tap":undefined}
+     const status=n<0?undefined:recovery?.states[name]?.color;
+     const color=status?swatch[status]:highlighted&&role==="rest"?0:index;
+     return <g key={i} data-muscle={name} data-role={role} data-status={status} className={canTap?"body-tap":undefined}
        opacity={focus&&!highlighted&&role!=="rest" ? .53 : 1}
        onClick={canTap?()=>onPick(name):undefined}>
        {canTap&&<title>{name}</title>}
@@ -64,9 +77,9 @@ export function Anatomy({groups=[],main=[],assist=[],focus="",pickable,onPick}:D
      </g>;
    });
  }
- const desc=[active.length?"主练 "+active.join("、"):"",assist.length?"辅助 "+assist.filter(n=>!active.includes(n)).join("、"):""].filter(Boolean);
+ const desc=[active.length?(recovery?"已选 ":"主练 ")+active.join("、"):"",assist.length?"辅助 "+assist.filter(n=>!active.includes(n)).join("、"):""].filter(Boolean);
  return <svg className="anatomy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 310" role="img" aria-label={["正背面肌群示意",...desc].join("，")}>
-   <defs>{palette.map((colors,i)=><linearGradient id={key+i} key={i} x1="0%" y1="25%" x2="100%" y2="43%">
+   <defs>{(recovery?recoveryPalette:palette).map((colors,i)=><linearGradient id={key+i} key={i} x1="0%" y1="25%" x2="100%" y2="43%">
      {colors.map((c,j)=><stop key={j} offset={[0,.34,.65,1][j]} stopColor={c}/>)}
    </linearGradient>)}</defs>
    <g className="body-zoom" style={{transform:offset}} strokeLinecap="round" strokeLinejoin="round">
@@ -74,7 +87,7 @@ export function Anatomy({groups=[],main=[],assist=[],focus="",pickable,onPick}:D
      <ellipse cx="0" cy="299.5" rx="42" ry="3.5" fill="#263643" opacity=".12"/>
      {[1,-1].map(s=><g key={s} transform={"scale("+s+" 1)"}>
        <path fill="#393e42" d="M0 32L10 37L28 46L40 58L46 74L48 95L61 138L57 136L43 104L34 76L25 93L23 113L30 138L31 165L25 210L26 241L22 282L15 284L10 230L11 211L5 162L0 157Z"/>
-       {half(v)}
+       {half(v,s)}
      </g>)}
      {face(v===1,paint(0))}
    </g>)}

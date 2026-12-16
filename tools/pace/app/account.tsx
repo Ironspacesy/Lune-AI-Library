@@ -4,6 +4,7 @@ import {ChevronLeft,Dumbbell,Eye,EyeOff,LockKeyhole,UserRound,LoaderCircle} from
 import {request,proofFor,type Member,setStorageFor,clearDrafts} from "./session";
 import {Catalogue,MoveDetail} from "./widgets";
 import PACE from "./pace";
+import {Demo} from "./demo";
 import "./account.css";
 
 const notices:Record<string,string>={
@@ -26,7 +27,7 @@ function PublicCatalogue({loggedIn,map}:{loggedIn:boolean,map:boolean}){
 export default function AccountApp(){
  const [browse,showMoves]=useState("");
  useEffect(()=>{
-    function route(){showMoves(["#moves","#muscles"].includes(location.hash)?location.hash:"")}
+    function route(){showMoves(["#moves","#muscles","#buddy"].includes(location.hash)?location.hash:"")}
     route();window.addEventListener("hashchange",route);
     return ()=>window.removeEventListener("hashchange",route);
  },[]);
@@ -89,6 +90,7 @@ export default function AccountApp(){
    if(!result.ok)throw Error();
    clearDrafts(current.id);switchTo(null);markChanged();
  }
+ if(browse==="#buddy")return <Demo loggedIn={!!member}/>;
  if(browse)return <PublicCatalogue key={browse} loggedIn={!!member} map={browse==="#muscles"}/>;
  if(member)return <PACE key={member.id} member={member} logout={signout}/>;
  return <main className="account-screen">
@@ -106,8 +108,8 @@ export default function AccountApp(){
        {error&&<p className="warn" role="alert">{error}</p>}
        <button disabled={pending} className="btn primary full signin-submit">{pending?<LoaderCircle className="waiting"/>:null}{pending?"正在验证…":signup?"创建账号并登录":"登录"}</button>
        <p className="auth-hint">{signup?"无需邮箱。请妥善保存密码，暂不支持找回。":"首次使用公开版，请先注册。私人版记录不会自动迁入。"}</p>
-       <a className="guest-link" href="#moves"><Dumbbell size={17}/>先看动作库</a>
-       <details><summary>数据和隐私</summary><p>训练记录按账号保存在 Cloudflare 数据库。登录凭据通过 HTTPS 传输，登录状态最长保留 14 天。跑步只同步汇总和分段，不保存 GPS 路线。未完成训练保留在当前浏览器，退出后清除本机草稿。请勿在笔记中填写敏感个人信息。</p></details>
+       <div className="guest-links"><a className="guest-link" href="#buddy">认识小骨 · 恢复图</a><a className="guest-link" href="#moves"><Dumbbell size={17}/>先看动作库</a></div>
+       <details><summary>数据和隐私</summary><p>训练记录和手动确认的每日步数按账号保存在 Cloudflare 数据库。登录凭据通过 HTTPS 传输，登录状态最长保留 14 天。跑步只同步汇总和分段，不保存 GPS 路线。未完成训练保留在当前浏览器，退出后清除本机草稿。请勿在笔记中填写敏感个人信息。</p></details>
      </form>}
   </section>
  </main>

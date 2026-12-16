@@ -1,0 +1,32 @@
+.plan-entries{display:flex;gap:9px;margin:14px 0}
+.plan-entries button{flex:1}
+.planner-tabs{margin-bottom:18px}
+.plan-days button{flex-direction:column;font-weight:600}
+.plan-days small{font-size:.78rem;color:inherit;font-weight:450}
+.parts-head{margin:20px 0 10px}
+.time-budget{margin:19px 0 10px}
+.time-budget input[type=number]{width:70px;padding:7px 4px}
+.plan-notes{background:color-mix(in srgb,var(--warn) 8%,var(--panel));color:var(--warn);border-radius:13px;margin:12px 0;padding:12px 14px;font-size:.89rem;line-height:1.6}
+.plan-notes>div,.plan-notes summary,.time-explain summary,.plan-preview summary{display:flex;gap:8px;align-items:center}
+.plan-notes>div{align-items:flex-start}
+.plan-notes>div svg{margin-top:3px;flex:none}
+.plan-notes summary{margin:7px 0 0 24px;font-weight:600}
+.plan-notes summary::after{display:none}
+.plan-notes p,.time-explain p{margin:6px 0 0}
+.time-explain{color:var(--sub);margin:15px 0;font-size:.875rem}
+.time-explain summary{color:var(--lime)}
+.plan-preview{border-bottom:1px solid var(--border);padding:10px 0;font-size:.94rem}
+.plan-preview summary strong{color:var(--lime);white-space:nowrap}
+.plan-preview summary>small{white-space:nowrap;margin-left:auto}
+.plan-preview summary>span{min-width:0}
+.plan-preview>div{display:flex;justify-content:space-between;gap:6px;padding:6px 0;color:var(--sub)}
+.plan-preview>div small{white-space:nowrap}
+.plan-preview .target-sub{font-size:.8rem}
+.sheet .btn.map-build{margin-top:0}
+@media(max-width:395px){
+ .plan-days{gap:4px}
+ .plan-preview summary{gap:5px;font-size:.875rem}
+ .plan-entries .btn{padding:0 8px}
+ .move .count{font-size:.8rem;max-width:36%;white-space:normal}
+ .sheet .time-budget input[type=number]{font-size:1rem}
+}

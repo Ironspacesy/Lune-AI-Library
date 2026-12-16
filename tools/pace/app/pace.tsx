@@ -20,10 +20,15 @@ import {nextSession,missedBefore,transfer,undoDates} from "./calendar-plan";
 import {Reschedule,dateLabel} from "./reschedule";
 import {CalendarClock,ArrowRight,Undo2} from "lucide-react";
 import "./schedule.css";
+import {Companion} from "./companion";
+import {WalkSheet,readStepLink} from "./walk";
+import {effortLabels,readiness} from "./readiness";
+import {Notes} from "./planning-ui";
+import {recoveryIssues} from "./plan-check";
 import {Pulse,Coach,muscleHighlights} from "./coach";
 type Form={entry:Entry,mode:"quick"|"edit"|"session"|"past"};
 type Page="home"|"run"|"plan"|"library"|"history";
-type Panel="adjust"|"once"|"setup"|"coach"|"editor"|"export"|"prefs"|"muscles"|"choose"|"day"|"session"|"closed";
+type Panel="walk"|"adjust"|"once"|"setup"|"coach"|"editor"|"export"|"prefs"|"muscles"|"choose"|"day"|"session"|"closed";
 const nav:[Page,string,typeof CalendarDays][]=[["home","训练打卡",CalendarCheck2],["plan","训练计划",ClipboardList],["run","跑步",Footprints],["library","动作库",Dumbbell],["history","训练记录",ChartNoAxesColumn]];
 const caption={run:"跑步",home:"训练打卡",plan:"训练计划",library:"动作库",history:"训练记录"};
 export default function PACE({member,logout}:{member:Member,logout:()=>Promise<void>}){
@@ -34,6 +39,16 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
    try{await logout()}catch{failedExit(true);busy(false)}
  }
  const [today,setToday]=useState(todayKey),[month,setMonth]=useState(today),[plan,setPlan]=useState<Plan>(()=>initial(today)),[logs,setLogs]=useState<Record<string,Entry>>({});
+ const [prefill,fillSteps]=useState<number|undefined>();
+ const [walks,setWalks]=useState<Record<string,number>>({});
+ const [seed,setSeed]=useState<string[]|undefined>(),[time,tick]=useState(Date.now);
+ const states=useMemo(()=>readiness(logs,time),[logs,time]);
+ useEffect(()=>{
+    const timer=setInterval(()=>tick(Date.now()),60000);
+    const resume=()=>tick(Date.now());
+    document.addEventListener("visibilitychange",resume);
+    return()=>{clearInterval(timer);document.removeEventListener("visibilitychange",resume)};
+ },[]);
  const versions=useRef<Record<string,number>>({}),[ready,setReady]=useState(false),[pending,busy]=useState(false),[error,setError]=useState(""),[alert,notify]=useState("");
  const [page,setPage]=useState<Page>("home"),[panel,setPanel]=useState<Panel>("closed"),[modal,setModal]=useState<number|null>(null),[day,setDay]=useState(today),[editDay,setEditDay]=useState(wd(today)),[form,setForm]=useState<Form|null>(null);
  const [playing,setPlaying]=useState(false),[music,setMusic]=useState(false),[workout,setW]=useState<Workout|null>(null),t=useTimer();
@@ -54,16 +69,35 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
  },[dark,sport]);
  function manual(k:string){setItem({date:k,id:newId(),kind:"run",mode:"manual",meters:0,seconds:0,splits:[],note:""})}
  const revision=useRef(0);
- const close=()=>setPanel("closed"),setup=()=>setPanel("setup"),edit=(d:number)=>{setEditDay(d);setPanel("editor")};
+ const close=()=>setPanel("closed"),setup=()=>{setSeed(undefined);setPanel("setup")},edit=(d:number)=>{setEditDay(d);setPanel("editor")};
  function navigate(tab:Page){close();setPage(tab);setMonth(today);window.scrollTo({top:0})}
  function setWorkout(w:Workout|null){setW(w);putLocal("active",w)}
+ function mapSetup(names:string[]=[]){setSeed(names);setPanel("setup")}
+ function walking(date:string,value?:number){fillSteps(value);setDay(date);setPanel("walk")}
+ useEffect(()=>{
+    if(!ready)return;
+    function receive(){
+      if(!location.hash.startsWith("#steps=")||pending||panel!=="closed"||form||item||race||routine)return;
+      const stepLink=readStepLink(location.hash,today);
+      window.history.replaceState(null,"",location.pathname+location.search);
+      if(stepLink)walking(stepLink.date,stepLink.value);
+      else notify("步数链接无效，请检查日期和总步数");
+    }
+    receive();window.addEventListener("hashchange",receive);
+    return()=>window.removeEventListener("hashchange",receive);
+ },[ready,today,panel,pending,form,item,race,routine]);
+ async function saveWalk(date:string,value:number|null){
+    if(!await write("walk-"+date,value))return false;
+    setWalks(old=>{const copy={...old};if(value==null)delete copy[date];else copy[date]=value;return copy});
+    return true;
+ }
  async function load(){
    const version=++revision.current;
    try{
      const r=await request("journal",member);if(!r.ok)throw Error();
-     const data=await r.json() as {plan:Plan,logs:Record<string,Entry>,activities:Event[],versions:Record<string,number>};if(!data.plan||!data.logs)throw Error();
+     const data=await r.json() as {walks?:Record<string,number>,plan:Plan,logs:Record<string,Entry>,activities:Event[],versions:Record<string,number>};if(!data.plan||!data.logs)throw Error();
      if(revision.current!==version)return;
-     setPlan(data.plan);setLogs(data.logs);setActivities(data.activities||[]);versions.current=data.versions;setReady(true);setError("");
+     setPlan(data.plan);setWalks(data.walks??{});setLogs(data.logs);setActivities(data.activities||[]);versions.current=data.versions;setReady(true);setError("");
      const draft=getLocal<Workout|null>("active",null);
      if(draft&&!data.logs[draft.date])setW(draft);else if(draft)setWorkout(null);else setW(null);
    }catch{if(revision.current===version)setError("暂时无法读取训练数据，请检查网络后重试。")}
@@ -80,7 +114,7 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
     return()=>{document.removeEventListener("visibilitychange",refresh);clearInterval(id)};
  },[today,pending,form,panel,item,race,routine]);
  useEffect(()=>{if(!alert)return;const id=setTimeout(()=>notify(""),3000);return()=>clearTimeout(id)},[alert]);
- async function write(key:string,data:Entry|Plan|Event|null){
+ async function write(key:string,data:Entry|Plan|Event|number|null){
     if(!ready||pending)return false;
     busy(true);revision.current++;
     try{
@@ -106,7 +140,7 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
  }
  async function saveEntry(e:Entry,remove=false){
     if(!await write(e.date,remove?null:e))return;
-    const result={...logs};if(remove)delete result[e.date];else result[e.date]=e;setLogs(result);
+    const result={...logs};if(remove)delete result[e.date];else result[e.date]=e;tick(Date.now());setLogs(result);
     if(!remove&&workout?.date===e.date){t.stop();setWorkout(null)}
     setForm(null);close();setMonth(e.date);notify(remove?"已删除这次打卡":form?.mode==="edit"?"已更新训练记录":dayStr(e.date)+"  打卡成功");
  }
@@ -118,7 +152,7 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
  const missedGroups=catchup?groupList(slotFor(plan,missed)!.moves):[];
  const canUndo=!!plan.lastChange&&Object.keys(plan.lastChange).includes(day)&&!Object.keys(plan.lastChange).some(locked);
  const previewMoves=slotFor(plan,previewDate)?.moves||[];
- // A quick check-in has an empty move list. Never substitute the planned movements.
+ // A region-only check-in has no movements. Never substitute its planned sets.
  const moves=workout?.moves??log?.moves??previewMoves;
  const highlights=useMemo(()=>muscleHighlights(muscleRows(moves)),[moves]);
  const targets=workout?groupList(workout.moves):log?log.groups:groupList(moves);
@@ -130,8 +164,7 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
  function quick(date:string,past=false){
    if(logs[date]){onDay(date);return}
    if(workout?.date===date){start(workout.moves);return}
-   const ms=slotFor(plan,date)?.moves||[];
-   setForm({mode:past?"past":"quick",entry:{date,groups:ms.length?groupList(ms):[],minutes:ms.length?duration(ms):30,note:"",moves:[]}});
+   setForm({mode:past?"past":"quick",entry:{date,groups:[],minutes:0,note:"",moves:[]}});
  }
  function backfill(){
    let k=shift(today,-1);
@@ -175,7 +208,7 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
         <div className="meta">
           {rest?<span><CalendarDays/>{catchup?dayStr(missed)+" · "+(missedGroups.length>3?"力量训练":missedGroups.map(g=>parts[g]).join("、"))+"未打卡":"下次训练 · "+dayStr(previewDate)}</span>:<>
           {(!log||log.moves.length>0)&&<span><Dumbbell/>{moves.length} 个动作</span>}
-          <span><Clock3/>{log?log.minutes+" 分钟":"约 "+duration(moves)+" 分钟"}</span>
+          <span><Clock3/>{log?(log.minutes?log.minutes+" 分钟":"未计时"):"约 "+duration(moves)+" 分钟"}</span>
           {!log&&<span><MapPin/>{gear[plan.level]}</span>}
           </>}
         </div>
@@ -187,13 +220,15 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
        <Calendar {...{month,setMonth,today,logs,plan,onDay,activities}}/>
        <Pulse w={w} plan={plan} today={today} open={()=>setPanel("coach")}/>
        <section className="panel block moves">
+        {!log&&!active&&slot&&<Notes items={recoveryIssues(plan,today,states,[today])}/>}
         <WarmLinks open={launchWarm}/>
         <div className="between"><h2>{listLabel}{(!log||log.moves.length>0)&&<span className="badge">{moves.length}</span>}</h2>
           {workout?<button className="link" onClick={()=>start(moves)}>继续训练</button>:log?<button className="link" onClick={()=>onDay(today)}><Pencil/>编辑记录</button>:<button className="link" onClick={()=>editOnce(previewDate)}><SlidersHorizontal/>调整动作</button>}</div>
-        {log&&!log.moves.length?<div className="log-note"><h3>{title(log.groups)} · {log.minutes} 分钟</h3><p>{log.note||"快速打卡，未记录分组明细。"}</p></div>:moves.map(m=><MoveRow key={m.id} m={m} open={openDetail}/>)}
+        {log&&!log.moves.length?<div className="log-note"><h3>{title(log.groups)}{log.minutes?" · "+log.minutes+" 分钟":""}</h3><p>{log.note||"快速打卡，未记录分组明细。"}</p></div>:moves.map(m=><MoveRow key={m.id} m={m} open={openDetail}/>)}
         <Precautions/>
        </section>
-       <aside className="stack">
+       <aside className="stack buddy-side">
+        {ready&&<Companion {...{today,logs,states,activities,walks}} onWalk={()=>walking(today)} onPlan={mapSetup}/>}
         <button className="panel block focus" onClick={()=>setPanel("muscles")}>
            <div className="between"><h2>{focusTitle}</h2><span className="link">查看详情<ChevronRight/></span></div>
            <div className="figures"><Anatomy groups={moves.length?targets:[]} {...highlights}/></div><div className="target-list">{targets.map(g=><span key={g}>{parts[g]}</span>)}</div>
@@ -202,9 +237,9 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
        </aside>
      </div>}
      {page==="run"&&<RunPage active={!!race} today={today} all={activities} start={setRace} open={setItem} warm={launchWarm} ready={ready}/>}
-     {page==="plan"&&<PlanView {...{today,plan,edit,setup,onDay,logs}}/>}
+     {page==="plan"&&<PlanView {...{today,plan,edit,setup,onDay,logs,mapSetup:()=>mapSetup(),states}}/>}
      {page==="library"&&<Catalogue open={openDetail}/>}
-     {page==="history"&&<History {...{today,month,setMonth,plan,logs,onDay,activities}} add={backfill} open={setItem} weekly={()=>setPanel("coach")}/>}
+     {page==="history"&&<><button className="btn soft compact walk-history" onClick={()=>walking(today)}><Footprints/>步数与导入</button><History {...{today,month,setMonth,plan,logs,onDay,activities}} add={backfill} open={setItem} weekly={()=>setPanel("coach")}/></>}
    </main>
    {alert&&<div role="status" className="toast"><CircleCheck size={19}/>{alert}</div>}
    {t.done&&!t.show&&panel==="closed"&&<button className="toast" onClick={t.stop}><Timer/>休息结束 · 知道了</button>}
@@ -223,11 +258,12 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
     <button className="pref" onClick={()=>setPanel("export")}><Download/>导出数据给 AI<ChevronRight/></button>
     <details className="precautions"><summary><Smartphone/>添加到手机主屏幕</summary><p>用 iPhone 的 Safari 打开本站，轻点共享，选择「添加到主屏幕」。如果看到「作为网页 App 打开」请开启，再点「添加」。安卓可用浏览器菜单中的「添加到主屏幕」。</p></details>
     <p className="hint">计划和打卡记录按账号保存。未结束的训练、计时设置只保留在当前浏览器中。请联网使用。</p></Sheet>}
-   {panel==="export"&&<ExportForm {...{today,logs,plan,close,activities}}/>}
-   {panel==="setup"&&<PlanForm {...{plan,close,pending,today,logs}} save={savePlan}/>}
-   {panel==="editor"&&<SlotEditor {...{plan,close,pending,logs,today}} day={editDay} save={savePlan} open={openDetail}/>}
+   {panel==="walk"&&<WalkSheet {...{today,walks,pending,close,prefill}} initial={day} save={saveWalk}/>}
+   {panel==="export"&&<ExportForm {...{today,logs,plan,close,activities,walks}}/>}
+   {panel==="setup"&&<PlanForm {...{plan,close,pending,today,logs,seed,states}} save={savePlan}/>}
+   {panel==="editor"&&<SlotEditor {...{plan,close,pending,logs,today,states}} day={editDay} save={savePlan} open={openDetail}/>}
    {panel==="adjust"&&<Reschedule {...{plan,today,locked,pending,editOnce,close,logs}} editRegular={edit} date={day} apply={savePlan}/>}
-   {panel==="once"&&<SlotEditor {...{plan,close,pending,logs,today}} once={day} day={wd(day)} save={p=>savePlan(p,"已更新 "+dayStr(day)+" 的训练",day)} open={openDetail}/>}
+   {panel==="once"&&<SlotEditor {...{plan,close,pending,logs,today,states}} once={day} day={wd(day)} save={p=>savePlan(p,"已更新 "+dayStr(day)+" 的训练",day)} open={openDetail}/>}
    {panel==="muscles"&&<Sheet name={focusTitle} close={close} footer={<button className="btn primary full" onClick={setup}><SlidersHorizontal/>调整部位和频次</button>}>
      {!moves.length&&<p className="hint">本次打卡只记录了{targets.map(g=>parts[g]).join("、")}，没有标记具体肌群。</p>}
      <MuscleMap {...highlights}/>
@@ -243,8 +279,9 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
         day<=today?<button className="btn primary flex1" onClick={()=>quick(day,day<today)}>{day<today?"补记力量":"快速打卡"}</button>:
         <button className="btn primary flex1" onClick={()=>adjust(day)}><CalendarClock/>改期或复制</button>}
       </>}>
+     {day<=today&&<button className="pref" onClick={()=>walking(day)}><Footprints/>{walks[day]!=null?walks[day].toLocaleString("zh-CN")+" 步":"补记步数"}<ChevronRight/></button>}
      {onDate.map(a=><button className="day-row" key={a.id} onClick={()=>setItem(a)}><div className="flex1"><b>{activityTitle(a)}</b><small>{sessionTime(a.seconds)}</small></div><ChevronRight/></button>)}
-     {selected?<><div className="inline success"><CircleCheck/>已打卡 · {selected.minutes} 分钟</div><h3>{title(selected.groups)}</h3><Performance moves={selected.moves}/><p className="note">{selected.note}</p></>:<>
+     {selected?<><div className="inline success"><CircleCheck/>已打卡{selected.minutes?" · "+selected.minutes+" 分钟":""}{selected.effort?" · "+effortLabels[selected.effort]:""}{selected.ended?" · "+selected.ended+" 结束":""}</div><h3>{title(selected.groups)}</h3><Performance moves={selected.moves}/><p className="note">{selected.note}</p></>:<>
        {selectedSlot?<><h3>{title(groupList(selectedSlot.moves))} <small>{workout?.date===day?"进行中":day<today?"未打卡":plan.exceptions?.[day]?"单次安排":"计划训练"}</small></h3>
         {!locked(day)&&<>
           {day<today&&!locked(today)&&!slot&&<button className="shortcut" disabled={pending} onClick={()=>{const p=transfer(plan,day,today,"move",today,locked);if(p)savePlan(p,"已移到今天",today)}}><CalendarClock/>移到今天<ArrowRight/></button>}
@@ -263,7 +300,7 @@ export default function PACE({member,logout}:{member:Member,logout:()=>Promise<v
    </Sheet>}
    {panel==="coach"&&<Coach {...{w,interval,choose,close}}/>}
    {panel==="session"&&workout&&<Training memory={memory} warm={launchWarm} w={workout} update={setWorkout} t={t} close={close} open={openDetail} music={openMusic} cancel={()=>{setWorkout(null);t.stop();close()}} finish={e=>setForm({entry:e,mode:"session"})}/>}
-   {form&&<RecordForm draftDate={workout?.date} {...{today,logs,pending,...form}} save={saveEntry} close={()=>setForm(null)}/>}
+   {form&&<RecordForm suggested={d=>slotFor(plan,d)?.moves??[]} draftDate={workout?.date} {...{today,logs,pending,...form}} save={saveEntry} close={()=>setForm(null)}/>}
    {race&&<LiveRun seed={race} pending={pending} save={saveActivity} close={()=>setRace(null)} music={openMusic} cool={()=>launchWarm("runCool")}/>}
    {item?.kind==="run"&&<RunForm r={item} today={today} pending={pending} save={saveActivity} edit={activities.some(x=>x.id===item.id)} close={()=>setItem(null)}/>}
    {item?.kind==="mobility"&&<MobilityHistory item={item} pending={pending} save={saveActivity} close={()=>setItem(null)}/>}

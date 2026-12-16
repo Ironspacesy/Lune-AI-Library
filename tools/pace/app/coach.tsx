@@ -10,8 +10,8 @@ export type Week=ReturnType<typeof report>;
 // Each area gets one colour. The table keeps both counts when roles overlap.
 export function muscleHighlights(rows:ReturnType<typeof muscleRows>){
  return {
-   main:rows.filter(r=>r.main>0).map(r=>r.name),
-   assist:rows.filter(r=>r.assist>0&&!r.main).map(r=>r.name)
+   main:rows.filter(r=>r.main>0||r.mainUnknown).map(r=>r.name),
+   assist:rows.filter(r=>(r.assist>0||r.assistUnknown)&&!r.main&&!r.mainUnknown).map(r=>r.name)
  };
 }
 const effects=[
@@ -41,20 +41,21 @@ export function Coach({w,interval,choose,close}:{w:Week,interval:number,choose:(
    <div className="preview-line"><b>力量训练</b><small>{w.lifts.length}{w.goal?" / "+w.goal:""} 次 · {w.focus.reduce((a,b)=>a+b.sets,0)} 组已记录</small></div>
    <div className="preview-line"><b>跑步</b><small>{w.runs.length} 次 · {km(distance)} km</small></div>
    <div className="preview-line"><b>热身与拉伸</b><small>{sessionTime(w.drills)} · 另计时长</small></div>
+   {w.lifts.some(e=>!e.minutes||e.moves.some(m=>!m.reps))&&<p className="hint">简记按填写的估计值汇总，未填时长和组数不计入总量。＋ 表示还有组数未填。</p>}
    <h3>本周练了哪里</h3>
    <MuscleMap {...muscleHighlights(rows)}/>
    <p className="hint">{rows.length?"点开下方部位查看组数。同一肌群既有主练又有辅助时，图上优先标出主练。":"本周还没有记录具体的力量动作。"}</p>
-   {w.lifts.some(l=>!l.moves.length)&&<p className="hint">快速打卡只记部位，不在图上推测具体肌群。</p>}
+   {w.lifts.some(l=>!l.moves.length)&&<p className="hint">只记部位的打卡不计入这张动作分布图。</p>}
    {w.focus.map((f,i)=>{
      const region=rows.filter(row=>row.part===i);
-     const assistedOnly=!f.days&&region.some(r=>r.assist);
+     const assistedOnly=!f.days&&region.some(r=>r.assist||r.assistUnknown);
      const caption=assistedOnly?"仅辅助参与":f.unknown&&!f.sets?f.days+" 天 · 组数未知":f.days+" 天 · "+f.sets+(f.goal?" / "+f.goal:"")+" 组";
      return <details key={f.part} className="routine-row area">
      <summary><b>{f.part}</b><span className="meter"><span style={{width:(f.goal?Math.min(1,f.sets/f.goal):f.sets?1:0)*100+"%"}}/></span><small>{caption}</small></summary>
      <MuscleTable rows={region} part={i}/>
      {assistedOnly&&<p className="hint">本周在其他部位的动作中参与发力，未计入这里的主练组数。</p>}
      {f.progress.map(x=><p className={"hint"+(x.improved?" green":"")} key={x.text}>{x.improved&&<b>有进步！</b>}{x.text}</p>)}
-     <p className="hint">{effects[i]}</p><p className="hint">{f.ago==null?"还没有单独记录过这个部位的训练。":f.ago===0?"最近一次训练在今天。":"距离上次记录 "+f.ago+" 天。"}{f.unknown?"有 "+f.unknown+" 次只有部位记录，未计入组数。":""}</p>
+     <p className="hint">{effects[i]}</p><p className="hint">{f.ago==null?"还没有单独记录过这个部位的训练。":f.ago===0?"最近一次训练在今天。":"距离上次记录 "+f.ago+" 天。"}{f.unknown?"有 "+f.unknown+" 次缺少部分或全部组数，只合计已填的组数。":""}</p>
    </details>})}
    <p className="hint">一个动作可能同时练到多个肌群。部位总组数按动作计一次，分母为本周计划。细分行不能相加，辅助组数也不折算为主练组数。组数无法单独推算增肌百分比。</p>
    <h3>间隔提醒</h3>

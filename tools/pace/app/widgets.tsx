@@ -2,6 +2,7 @@
 import React,{useRef,useEffect,useState} from "react";
 import {X,ChevronLeft,ChevronRight,Check,ShieldCheck,Info,Search,Minus,Plus,CirclePlay,Dumbbell,CalendarDays,Clock3,CheckCheck} from "lucide-react";
 import {MuscleMap} from "./anatomy";
+import {intervalFor} from "./readiness";
 import {PersonStanding} from "lucide-react";
 import {regions,primary,secondary} from "./muscles";
 import "./targets.css";
@@ -26,7 +27,7 @@ export function MoveRow({m,open}:{m:Step,open:(n:number)=>void}){
   const e=exercises[m.id];
   return <button className="move" onClick={()=>open(m.id)}>
     <img className="pose" alt="" src={"/motions/"+e.id+"-b.svg"}/><div className="flex1"><b>{e.name}</b><small>{e.kit.replace("、"," · ").split("，")[0]}</small></div>
-    <span className="count">{m.sets} 组 <em>×</em> {m.details&&m.details.some(s=>s.reps!==m.reps)?Math.min(...m.details.map(s=>s.reps))+"–"+Math.max(...m.details.map(s=>s.reps)):m.reps} {e.unit}</span><ChevronRight className="muted" size={18}/>
+    {!m.reps?<span className="count">{[m.sets?"约 "+m.sets+" 组":"",m.roughMinutes?m.roughMinutes+" 分":""].filter(Boolean).join(" · ")||"简记"}</span>:<span className="count">{m.sets} 组 <em>×</em> {m.details&&m.details.some(s=>s.reps!==m.reps)?Math.min(...m.details.map(s=>s.reps))+"–"+Math.max(...m.details.map(s=>s.reps)):m.reps} {e.unit}</span>}<ChevronRight className="muted" size={18}/>
   </button>
 }
 export function Precautions(){
@@ -38,6 +39,11 @@ export function MoveDetail({id,close}:{id:number,close:()=>void}){
     <ShowMove exercise={m}/>
     <div className="inline kit"><span className="tag">{parts[m.part]}</span><Dumbbell size={18}/>{m.kit}</div>
     <MuscleMap main={primary(id)} assist={secondary(id)}/>
+    <details className="recovery-note">
+      <summary><span><b>主练肌群恢复间隔</b><small>按轻松、适中和高强度查看</small></span></summary>
+      {primary(id).map(name=><div key={name}><p>{name}</p><div className="bs-comparison"><span>轻松<b>{intervalFor(name,"light").join("–")} h</b></span><span>适中<b>{intervalFor(name).join("–")} h</b></span><span>高强度<b>{intervalFor(name,"hard").join("–")} h</b></span></div></div>)}
+      <p>排课参考值。两次重练之间尽量留一个完整休息日。若仍明显酸痛或动作不稳，可以再休息。</p>
+    </details>
     <h3>动作要领</h3><ol className="steps">{m.cues.map(c=><li key={c}>{c}</li>)}</ol>
     <section className="notice"><h4><Info size={18}/>注意事项</h4><p>{m.warning}</p></section>
     {m.demo&&<a className="btn line full" target="_blank" rel="noreferrer" href={mayo+"multimedia/"+m.demo}><CirclePlay/>查看 Mayo Clinic 中文示范</a>}
