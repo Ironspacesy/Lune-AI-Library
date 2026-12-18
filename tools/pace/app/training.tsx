@@ -1,15 +1,18 @@
 "use client";
 import React,{useEffect,useRef,useState} from "react";
-import {Timer,Pause,Play,Check,Plus,RotateCcw,Dumbbell,Headphones,ChevronDown,ChevronRight,Info,SkipForward,SkipBack,Link2,AudioLines,Upload,Music2,Trash2,Settings2,AlarmClockCheck} from "lucide-react";
+import {Timer,Pause,Play,Check,Plus,Flame,Wind,Dumbbell,Headphones,ChevronDown,ChevronRight,Info,SkipForward,SkipBack,AudioLines,Music2} from "lucide-react";
 import {deviceKey} from "./session";
-import type {Drill} from "./activities";
-import {begin,actual,addSet,dropExtra,MAX_SETS,fillPending,profileOf,type Workout,type Memory} from "./loads";
+import {labels,type Drill} from "./activities";
+import {actual,addSet,dropExtra,MAX_SETS,fillPending,profileOf,freshRows,type Workout,type Memory} from "./loads";
+import {CoreButton} from "./core-pack";
+import {coolFor} from "./lune";
+import "./training-flow.css";
 import {SetFields,LoadOptions,LoadStrip,PriorLabel,PriorSheet,setCaption} from "./load-ui";
 export {begin,actual,type Workout} from "./loads";
 import {editSet,nextMovement,setView,validSet,type Row} from "./sets";
 import "./set-ui.css";
 import {Catalogue,Sheet,Precautions} from "./widgets";
-import {type Entry,type Step,type SetData,pad,step,exercises,groupList,parts,title,todayKey} from "./fitness";
+import {type Entry,type Step,type SetData,pad,step,exercises,groupList,restSeconds} from "./fitness";
 export function getLocal<T,>(key:string,fallback:T):T {
   if(!deviceKey(key))return fallback;
   try{return JSON.parse(localStorage.getItem(deviceKey(key))??"null")??fallback}catch{return fallback}
@@ -23,6 +26,12 @@ export function clock(s:number){
 }
 type RestState={end:number,left:number,length:number};
 const idle:RestState={end:0,left:0,length:0};
+// Shift only the current countdown, keeping elapsed time and the user's preset.
+export function retimeRest(value:RestState,total:number):RestState{
+ if(!value.length)return value;
+ const change=total-value.length;
+ return {length:total,left:Math.max(0,value.left+change),end:value.end?value.end+change*1000:0};
+}
 export function useTimer(){
  const [preset,setPreset]=useState(90),[value,setValue]=useState(idle),[now,setNow]=useState(0);
  const [show,setShow]=useState(false);
@@ -42,7 +51,8 @@ export function useTimer(){
  function bump(n:number){const time=Math.max(1,Math.min(3600,seconds+n));update({length:Math.max(value.length,time),end:value.end?Date.now()+1000*time:0,left:time})}
  function pause(){update({...value,left:seconds,end:value.end?0:Date.now()+1000*seconds})}
  const stop=()=>update(idle);
- return {show,setShow,preset,start,choose,active,done,seconds,pause,stop,bump,paused:!value.end,ratio:value.length?seconds/value.length:1};
+ const retime=(total:number)=>update(retimeRest(value,total));
+ return {show,setShow,preset,start,choose,active,done,seconds,pause,stop,bump,retime,paused:!value.end,ratio:value.length?seconds/value.length:1};
 }
 type TimerType=ReturnType<typeof useTimer>;
 export function TimerDialog({t}:{t:TimerType}){
@@ -76,17 +86,50 @@ function EditLoggedSet({id,index,row,unit,save,close}:{id:number,index:number,ro
    <SetValidation row={draft}/>
  </Sheet>
 }
-export function Training({w,update,t,close,open,finish,cancel,music,warm,memory={}}:{memory?:Memory,warm:(p:Drill)=>void,w:Workout,update:(v:Workout)=>void,t:TimerType,close:()=>void,open:(id:number)=>void,finish:(e:Entry)=>void,cancel:()=>void,music:()=>void}){
+// Never rebuild a running workout from a plan. Previously added exercises may
+// already have custom weights, extra sets and completed rows in this draft.
+export function appendWorkoutMoves(w:Workout,candidates:Step[],memory:Memory={},jump=false):Workout {
+ const added:Step[]=[],data={...w.data};
+ for(const m of candidates){
+   if(data[m.id])continue;
+   data[m.id]=freshRows(m,memory[m.id]);
+   added.push(m);
+ }
+ if(!added.length||w.moves.length+added.length>15)return w;
+ const activeId=jump?added[0].id:nextMovement(w.moves,w.data,w.activeId)??added[0].id;
+ return {...w,moves:[...w.moves,...added],data,activeId};
+}
+export function Training({w,update,t,close,open,finish,cancel,music,warm,memory={},warmed=false,stretched=false,guided=false}:{memory?:Memory,warmed?:boolean,stretched?:boolean,guided?:boolean,warm:(p:Drill)=>void,w:Workout,update:(v:Workout)=>void,t:TimerType,close:()=>void,open:(id:number)=>void,finish:(e:Entry)=>void,cancel:()=>void,music:()=>void}){
  const [adding,add]=useState(false);
  const [options,configure]=useState(false),[prior,showPrior]=useState(false);
  const [expanded,expand]=useState(()=>nextMovement(w.moves,w.data,w.activeId)??w.lastDone?.id??w.moves[0].id);
  const [history,showHistory]=useState(false),[editing,edit]=useState<number|null>(null);
  const [now,setNow]=useState(Date.now()),[confirm,ask]=useState(false);
+ const [addedCount,reportAdded]=useState(0);
+ const [jump,requestJump]=useState(0);
+ const [suggestion,suggest]=useState(0);
+ useEffect(()=>{if(!t.active||t.show||t.done)suggest(0)},[t.active,t.show,t.done]);
  const card=useRef<HTMLDivElement>(null);
  const savedAt=useRef(-Infinity);
  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id)},[]);
  const secs=Math.max(0,Math.floor((now-w.start)/1000)),sets=Object.values(w.data).flat(),count=sets.filter(s=>s.done).length;
  const done=actual(w);
+ const completeList=count===sets.length;
+ const cool=coolFor(count?done:w.moves);
+ function append(next:Step[],single=false){
+   const result=appendWorkoutMoves(w,next,memory,single);
+   if(result===w)return;
+   update(result);
+   if(!single)reportAdded(result.moves.length-w.moves.length);
+   if(single||completeList){
+     showHistory(false);expand(result.activeId!);
+   }
+ }
+ function resume(){
+   const id=nextMovement(w.moves,w.data,w.activeId);
+   if(id==null)return;
+   showHistory(false);expand(id);requestJump(n=>n+1);
+ }
  const rows=w.data[expanded]??[];
  const {current,next,logged}=setView(rows);
  const showLog=history||current<0;
@@ -101,7 +144,7 @@ export function Training({w,update,t,close,open,finish,cancel,music,warm,memory=
  }
  useEffect(()=>{
    // New movements can be below the fold, particularly once the timer appears.
-   if(expanded<0||current<0||editing!==null)return;
+   if(expanded<0||current<0||editing!==null||(!jump&&!count&&expanded===w.moves[0].id))return;
    const frame=requestAnimationFrame(()=>{
      const lift=card.current,viewport=lift?.closest(".scroll");
      if(!lift||!viewport)return;
@@ -110,7 +153,7 @@ export function Training({w,update,t,close,open,finish,cancel,music,warm,memory=
      if(Math.abs(distance)>1)viewport.scrollBy({top:distance,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
    });
    return()=>cancelAnimationFrame(frame);
- },[expanded,current,editing]);
+ },[expanded,current,editing,jump]);
  function select(id:number){
     showHistory(false);
     expand(id===expanded?-1:id);
@@ -141,17 +184,38 @@ export function Training({w,update,t,close,open,finish,cancel,music,warm,memory=
     const data={...w.data,[expanded]:editSet(rows,current,{done:true,load:profileOf(expanded,rows[current])})};
     const upcoming=nextMovement(w.moves,data,expanded);
     update({...w,data,activeId:upcoming,lastDone:{id:expanded,index:current}});
+    suggest(guided&&upcoming===expanded&&t.preset?restSeconds(expanded):0);
     if(upcoming===undefined)t.stop();else t.start();
     showHistory(false);
     expand(upcoming??expanded);
  }
  return <Sheet name="训练中" close={close} wide footer={<div className="training-footer">
-   {t.active&&<div className={"rest-strip "+(t.done?"finish":"")}><button className="inline" onClick={()=>t.setShow(true)}><Timer/>{t.done?"休息结束，继续下一组":(t.paused?"已暂停 ":"休息 ")+clock(t.seconds)}</button><div className="inline">{!t.done&&<button onClick={()=>t.bump(15)}>+15 秒</button>}<button onClick={t.stop}>{t.done?"知道了":"跳过"}</button></div></div>}
+   {completeList&&<button className="finish-mobility" onClick={()=>warm(cool)}>
+     {stretched?<Check size={18}/>:<Wind size={18}/>}{stretched?"已记录拉伸":"力量练完了 · "+labels[cool]}<ChevronRight size={16}/>
+   </button>}
+   {t.active&&<div className={"rest-strip training-rest "+(t.done?"finish":"")}>
+     <button className="inline" onClick={()=>t.setShow(true)}><Timer/>{t.done?"休息结束，继续下一组":(t.paused?"已暂停 ":"休息 ")+clock(t.seconds)}</button>
+     {!t.done&&suggestion>0&&suggestion!==t.preset&&suggestion>t.preset-t.seconds&&
+       <button className="rest-pick" aria-label={"仅本次调整为 "+suggestion+" 秒，保留已休息时间"} onClick={()=>{t.retime(suggestion);suggest(0)}}>本组用 {suggestion} 秒</button>}
+     <div className="inline">{!t.done&&<button onClick={()=>{t.bump(15);suggest(0)}}>+15 秒</button>}<button onClick={t.stop}>{t.done?"知道了":"跳过"}</button></div>
+   </div>}
    <div className="inline"><button className="btn soft" onClick={close}>收起</button><button className="btn primary flex1" disabled={!count} onClick={()=>finish({date:w.date,moves:done,groups:groupList(done),minutes:Math.min(1440,Math.max(1,Math.round(secs/60))),note:""})}><Check/>结束训练并打卡</button></div>
  </div>}>
    <div className="between live"><b>{clock(secs)}</b><button className="inline" onClick={()=>t.setShow(true)}><Timer size={19}/>{t.preset?t.preset+" 秒":"手动"}</button><button className="icon soft" onClick={music} aria-label="播放音乐或播客"><Headphones/></button></div>
    <div className="between"><strong aria-live="polite" aria-atomic="true">已完成 {count} / {sets.length} 组<span className="set-announcement">{current>=0?"，"+exercises[expanded].name+"第 "+(current+1)+" 组":""}</span></strong><small>上下滑动 · 点数字输入</small></div><div className="meter"><div style={{width:count/sets.length*100+"%"}}/></div>
-   <div className="quick-warm"><button className="link" onClick={()=>warm("liftWarm")}>练前热身</button><button className="link" onClick={()=>warm("full")}>练后拉伸</button><Precautions/></div>
+   <div className="training-flow" role="group" aria-label="训练流程">
+     <button onClick={()=>warm("liftWarm")} data-status={warmed?"done":!count?"now":""}>
+       {warmed?<Check/>:<Flame/>}<span>热身<small>{warmed?"已记录":"6 分钟"}</small></span>
+     </button>
+     <ChevronRight/>
+     <button onClick={resume} disabled={completeList} data-status={completeList?"done":warmed||count?"now":""}>
+       {completeList?<Check/>:<Dumbbell/>}<span>力量<small>{completeList?"已完成":count?"继续练":w.moves.length+" 项"}</small></span>
+     </button>
+     <ChevronRight/>
+     <button onClick={()=>warm(cool)} data-status={stretched?"done":completeList?"now":""}>
+       {stretched?<Check/>:<Wind/>}<span>拉伸<small>{stretched?"已记录":labels[cool].slice(0,2)}</small></span>
+     </button>
+   </div>
    {w.moves.map(m=>{
     const e=exercises[m.id],selected=expanded===m.id,doneN=w.data[m.id].filter(r=>r.done).length;
     return <div className={"lift set-lift "+(selected?"expanded":"")} key={m.id} ref={selected?card:null}>
@@ -198,12 +262,17 @@ export function Training({w,update,t,close,open,finish,cancel,music,warm,memory=
      </>}
     </div>
    })}
+   <CoreButton moves={w.moves} onChange={next=>append(next)} appendOnly/>
+   {addedCount>0&&<div className="core-added">
+     <span role="status">仅本次新增 {addedCount} 个核心动作</span>
+     {!completeList&&<button className="link" onClick={resume}>回到当前组<ChevronRight size={15}/></button>}
+   </div>}
    {w.moves.length<15&&<button className="btn line full" onClick={()=>add(true)}><Plus/>临时加动作</button>}
    {adding&&<Sheet name="仅加入本次训练" close={()=>add(false)}><Catalogue open={open} current={w.moves.map(x=>x.id)} choose={id=>{
      const move=step(id,w.moves[0]?.sets||3);
-     update({...w,moves:[...w.moves,move],data:{...w.data,...begin([move],w.date,memory).data},activeId:id});
-     showHistory(false);expand(id);add(false);
+     append([move],true);add(false);
    }}/></Sheet>}
+   <Precautions/>
    <p className="hint">打卡只保存已勾选的组。收起后可继续训练。</p>
    {!confirm?<button className="link danger" onClick={()=>ask(true)}>放弃本次训练</button>:<div className="notice between"><span>清除本次进度？</span><button onClick={()=>ask(false)}>取消</button><button className="danger" onClick={cancel}>放弃训练</button></div>}
  </Sheet>

@@ -74,7 +74,7 @@ export function freshRows(move:Step,previous?:Previous):Row[]{
    return {...row,load:profileOf(move.id,row)};
  });
 }
-export type Workout={date:string,start:number,moves:Step[],data:Record<number,Row[]>,activeId?:number,lastDone?:{id:number,index:number},base?:Record<number,number>};
+export type Workout={guided?:boolean,date:string,start:number,moves:Step[],data:Record<number,Row[]>,activeId?:number,lastDone?:{id:number,index:number},base?:Record<number,number>};
 export function begin(moves:Step[],date:string,memory:Memory={}):Workout{
  return {date,start:Date.now(),moves,data:Object.fromEntries(moves.map(m=>[m.id,freshRows(m,memory[m.id])]))};
 }

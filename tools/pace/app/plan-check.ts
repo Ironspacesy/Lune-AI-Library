@@ -7,9 +7,9 @@ function loads(moves:Step[]){
  for(const m of moves)for(const n of primary(m.id))totals[n]=(totals[n]||0)+m.sets;
  return totals;
 }
-export function workload(moves:Step[],minutes:number|undefined,effort:Effort="normal"){
+export function workload(moves:Step[],minutes:number|undefined,effort:Effort="normal",pack?:Plan["pack"]){
  const total=moves.reduce((n,m)=>n+m.sets,0);
- const time=duration(moves),warnings:string[]=[];
+ const time=duration(moves,pack),warnings:string[]=[];
  const [name,count]=Object.entries(loads(moves)).sort((a,b)=>b[1]-a[1])[0]??[];
  if(minutes&&time>minutes)warnings.push("预计 "+time+" 分钟，超出 "+(time-minutes)+" 分钟。可以减组或拆到另一天。");
  if(count>(effort==="light"?5:effort==="hard"?8:10))warnings.push(name+"集中练 "+count+" 组，建议分散到两次。");
@@ -20,7 +20,7 @@ export function workload(moves:Step[],minutes:number|undefined,effort:Effort="no
 export function scheduleIssues(plan:Plan,only?:number){
  const notes:string[]=[],records=plan.slots.map(s=>({...s,load:loads(s.moves)}));
  for(const {day,moves,load} of records){
-   if(only==null||only===day)for(const tip of workload(moves,plan.minutes,plan.effort))notes.push("周"+weeks[day]+" · "+tip);
+   if(only==null||only===day)for(const tip of workload(moves,plan.minutes,plan.effort,plan.pack))notes.push("周"+weeks[day]+" · "+tip);
    for(const next of records){
      if(only!=null&&day!==only&&next.day!==only)continue;
      const hours=((next.day-day+7)%7)*24;

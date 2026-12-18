@@ -1,4 +1,4 @@
-import {type Plan,type Step,shift,slotFor,wd,weekStart} from "./fitness";
+import {type Plan,type Step,shift,slotFor,weeklySlot,weekStart} from "./fitness";
 export const datesOf=(date:string)=>Array.from({length:7},(_,i)=>shift(weekStart(date),i));
 export const scheduleFor=(plan:Plan,date:string)=>datesOf(date).flatMap(d=>slotFor(plan,d)??[]);
 
@@ -7,7 +7,7 @@ export function changeDates(p:Plan,patch:Record<string,Step[]>):Plan{
  const lastChange:NonNullable<Plan["lastChange"]>={};
  for(const [date,ms] of Object.entries(patch)){
    lastChange[date]=exceptions[date]??null;
-   const weekly=date<p.start?[]:p.slots.find(x=>x.day===wd(date))?.moves??[];
+   const weekly=weeklySlot(p,date)?.moves??[];
    if(JSON.stringify(weekly)===JSON.stringify(ms))delete exceptions[date];
    else exceptions[date]=ms;
  }

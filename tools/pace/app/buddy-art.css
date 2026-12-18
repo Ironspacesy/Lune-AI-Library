@@ -1,16 +1,20 @@
 svg.buddy-art{display:block;width:100%;height:auto;aspect-ratio:1;overflow:visible;stroke-width:3.7}
 .buddy-art .buddy-head{transform-origin:0 100px}
 .buddy-art .buddy-arm{transform-origin:43px 120px}
-.buddy-art .buddy-eye,.buddy-art .buddy-spark{transform-box:fill-box;transform-origin:center}
+.buddy-art .buddy-eye,.buddy-art .buddy-spark,.buddy-art .buddy-strain{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
  .buddy-art .buddy-eye{animation:buddy-blink 5.6s infinite}
  .buddy-art .buddy-head{animation:buddy-nod 4s ease-in-out infinite}
  .buddy-art .buddy-arm{animation:buddy-flex 4s ease-in-out infinite}
- .buddy-art.buddy-boost .buddy-arm{animation-duration:1.4s}
- .buddy-art .buddy-spark{animation:buddy-spark 1.4s ease-in-out infinite}
- .buddy-art path{transition:d .45s cubic-bezier(.3,.65,.35,1)}
+ .buddy-art.buddy-boost .buddy-arm{animation-duration:1.65s}
+ .buddy-art .buddy-spark{animation:buddy-spark 1.6s ease-in-out infinite}
+ .buddy-art.buddy-weary .buddy-arm{animation:buddy-struggle 2.3s ease-in-out infinite}
+ .buddy-art .buddy-strain{animation:buddy-strain 2.3s ease-in-out infinite}
+ .buddy-art path{transition:fill .25s}
 }
 @keyframes buddy-blink{0%,88%,93%,100%{transform:scaleY(1)}90%{transform:scaleY(.08)}}
 @keyframes buddy-nod{0%,100%{transform:rotate(-1deg)}50%{transform:translateY(2px) rotate(2deg)}}
-@keyframes buddy-flex{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-4deg)}}
-@keyframes buddy-spark{0%,100%{transform:scale(.8);opacity:.6}50%{transform:scale(1);opacity:1}}
+@keyframes buddy-flex{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-3deg)}}
+@keyframes buddy-spark{0%,100%{transform:scale(.85);opacity:.62}50%{transform:scale(1);opacity:1}}
+@keyframes buddy-struggle{0%,50%,100%{transform:rotate(6deg)}25%,37%{transform:rotate(2deg)}31%,43%{transform:rotate(4deg)}}
+@keyframes buddy-strain{0%,50%,100%{transform:scale(.9)}31%,43%{transform:scale(1.24)}}

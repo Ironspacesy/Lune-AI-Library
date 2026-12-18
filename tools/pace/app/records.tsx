@@ -9,6 +9,7 @@ import {Sheet,MonthSwitch,Calendar} from "./widgets";
 import {type Entry,type Plan,type Step,type Effort,exercises,findMoves,parts,groupList,title,dayStr,shift,wd,weeks} from "./fitness";
 import {effortLabels} from "./readiness";
 import "./quick.css";
+import {CoreButton} from "./core-pack";
 
 type RecordProps={
   entry:Entry; today:string; logs:Record<string,Entry>; mode:"edit"|"session"|"quick"|"past";
@@ -90,6 +91,7 @@ export function RecordForm({entry,today,logs,mode,pending,save,close,draftDate,s
           <summary>当天计划 · 点选已完成的动作</summary>
           <div className="target-chips">{remaining.map(m=><button key={m.id} onClick={()=>setMoves([...moves,{id:m.id,sets:0,reps:0}])}><Plus size={14}/>{exercises[m.id].name}</button>)}</div>
         </details>}
+        <CoreButton moves={moves} onChange={setMoves} quick/>
         {moves.length>0&&<div className="quick-moves">
           <div className="quick-row quick-titles"><small>已选动作</small><small>约几组</small><small>约几分钟</small></div>
           {moves.map(({id})=>{

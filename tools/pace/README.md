@@ -1,22 +1,41 @@
 # PACE · 训练日志
 
-[打开 PACE](https://pace-training-journal.lunelab.workers.dev/) · [免登录打开肌群图谱](https://pace-journal.iron-cold.chatgpt.site/#muscles) · [动作图解](https://pace-journal.iron-cold.chatgpt.site/#moves) · [本地运行](#本地运行) · [自行部署](#自行部署)
+[打开 PACE](https://pace-training-journal.lunelab.workers.dev/) · [免登录打开肌群图谱](https://pace-training-journal.lunelab.workers.dev/#muscles) · [动作图解](https://pace-training-journal.lunelab.workers.dev/#moves) · [本地运行](#本地运行) · [自行部署](#自行部署)
 
 **把在健身房里最常做的事放到一屏。** 今天练什么、上一组多重、还要休息多久，都能在手机上完成。支持月青浅色和深色外观。
 
 PACE is a mobile-first training journal for strength workouts, GPS runs and guided mobility. Explore the illustrated exercise library without signing in. Create an account to sync your plan and completed workouts. This folder contains the standalone React, TypeScript and Cloudflare Workers + D1 edition.
 
+## Lune训练计划大礼包
+
+[预览三天训练和小骨动画](https://pace-training-journal.lunelab.workers.dev/#lune) · [进入训练日志](https://pace-training-journal.lunelab.workers.dev/)
+
+在「训练计划」打开礼包，选周六或周日，再点「导入每周计划」。预览不写入账号。登录后确认才启用，从当天开始，保留单日改期、训练记录、步数和进行中的草稿。重新打开礼包可调整组数、切换周末，或在底部恢复导入前的固定周计划。恢复时保留单日调整，替换当前固定动作。
+
+| 每周安排 | 主项和辅助动作 | 含热身和拉伸 | 加核心后 |
+| --- | --- | ---: | ---: |
+| 周二 · 胸和肱二头 | 杠铃卧推、哑铃卧推、坐姿器械推胸、蝴蝶机夹胸、杠铃弯举、锤式弯举 | 61 分 | 71 分 |
+| 周四 · 肩背 | 引体向上、坐姿哑铃推举、坐姿绳索划船、高位下拉、器械侧平举、单臂哑铃划船、反向蝴蝶机飞鸟 | 69 分 | 78 分 |
+| 周六或周日 · 臀腿和肱三头 | 传统杠铃硬拉、史密斯深蹲、保加利亚分腿蹲、高脚杯深蹲、坐姿负重提踵、绳索下压 | 67 分 | 76 分 |
+
+- 跟练从 6 分钟动态热身开始，主要动作前另留约 5 分钟轻重量准备。练过热身可以直接进力量训练。打卡后可按训练部位拉伸。热身、力量和拉伸分别记时。
+- 表内是默认配置的估计时长，包含每次约 3 秒、单侧两边、换器械和 45、90 或 150 秒的组间休息。训练中可单独调整当前组的倒计时。主项通常 4 组，部分辅助动作 3 组。可按当天状态减量，引体可换成辅助引体，反向飞鸟可换成绳索面拉。
+- 「核心大礼包」加入平板支撑、卷腹、自行车卷腹和死虫式，默认各 2 组。可放进固定日或单日清单，也能在训练中临时追加。已有的动作不会重复，超过单日 15 个动作时保留原清单。快速打卡只带入动作名，组数按实际填写。
+- 「小骨试练」在内存中模拟跟练三周、再休息十天或连续重复同一套动作。动画用于比较方案，只有实际记录会改变首页小骨。系统开启减少动态效果时直接显示结果。
+
+The optional Lune program combines three weekly gym sessions, a reusable core circuit, warm-ups and guided stretches. Preview the plan and character without writing a workout. Import keeps the prior weekly schedule available for restoration and preserves dated overrides. The character is a game and does not measure muscle mass or diagnose fatigue.
+
 ## 小骨和肌群恢复图
 
 [免登录试一试小骨和恢复时间轴](https://pace-training-journal.lunelab.workers.dev/#buddy) · [进入个人训练日志](https://pace-training-journal.lunelab.workers.dev/)
 
-![小骨从骨架起步，手臂与腿先长出肌肉，也可以只练上身或均衡训练](buddy.png)
+![小骨的骨架、胸臂疲劳、只练上身和全身训练四种状态](buddy.png)
 
 - **快速打卡**　只选部位，或从当天计划和动作库中勾选实际做过的动作。可以单独填约几组、约几分钟、整体强度和结束时刻。没填组数会标为未知，没填总时长且每个动作都记了用时才会自动合计。精确记录的重量和次数记忆会保留。
 - **肌群恢复图**　在首页小骨旁切换，点正面、背面或分区列表中的 25 个肌群，查看主练、辅助、距上次训练和剩余参考时间。无记录为灰色，刚训练后优先休息为红色，到参考区间下限转黄，到上限转绿。展开「查看全部」并点选肌群可对比三档强度。
 - **制定计划**　可先点星期和训练部位，也可以直接从身体图多选。按每次 10–180 分钟、器材、组数和目标强度自动安排，优先考虑目标覆盖和当前恢复情况。选择日期进入单日动作编辑也能点图追加或重排，保存单日不会修改固定周计划。
-- **调整建议**　留出 5 分钟准备，按切换动作、组间 90 秒、每次约 3 秒及计时动作的目标秒数估算，单侧动作计两边。超时、单次训练量大、同一肌群间隔短会提示。出现建议仍可保存。器材不适用或超过单日 15 个动作导致目标未覆盖时，请调整选择。
-- **角色成长**　按最近 42 天的日志重算，胸、臂、背、肩、臀腿、核心各自变化。正常休息 7 天内不扣进度。步数与跑步有助于保持活力，同日仅取较大的游戏奖励，不计作力量训练。角色仅用于娱乐。
+- **调整建议**　常规自动排课留出 5 分钟准备，按切换动作、组间 90 秒、每次约 3 秒及计时动作的目标秒数估算，单侧动作计两边。超时、单次训练量大、同一肌群间隔短会提示。出现建议仍可保存。器材不适用或超过单日 15 个动作导致目标未覆盖时，请调整选择。
+- **角色成长**　按最近 42 天的日志重算，胸、臂、背、肩、臀腿、核心各自变化。同一部位前 3 天休息不扣进度，第 4 天开始变细。恢复窗口内重复主练同一肌群可能触发疲劳表情，暂停该部位的本次增长。步数与跑步有助于保持活力，同日仅取较大的游戏奖励，不计作力量训练。角色仅用于娱乐。
 
 参考间隔是应用的排课预设，不能判断组织损伤、实际增肌或是否完全恢复。实际打卡优先，没打卡的计划不会计入。只勾部位时整片粗估，没有结束时刻时按北京时间中午估算，未选强度按适中计算。时间重叠时保留剩余间隔最长的记录。重练同一肌群之间尽量留一个完整休息日。如仍明显酸痛、发力不稳，可延长休息。参考 [Mayo Clinic](https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/weight-training/art-20045842) 和[力竭训练与短期恢复研究](https://pubmed.ncbi.nlm.nih.gov/26667923/)，具体时长与颜色阈值见 [readiness.ts](app/readiness.ts)。
 
@@ -34,7 +53,7 @@ PACE is a mobile-first training journal for strength workouts, GPS runs and guid
 
 ## 先看动作练到哪里
 
-[![反向蝴蝶机飞鸟的两步图解，正背面标出三角肌后束和辅助肌群](muscle-map.png)](https://pace-journal.iron-cold.chatgpt.site/#muscles)
+[![反向蝴蝶机飞鸟的两步图解，正背面标出三角肌后束和辅助肌群](muscle-map.png)](https://pace-training-journal.lunelab.workers.dev/#muscles)
 
 - **从位置找动作**　进入「动作库 → 肌群图谱」，点正面或背面，或用下方按钮选择肌群，再查看匹配的主练动作。
 - **从动作看位置**　打开动作详情，月青色表示主练，琥珀色表示辅助。点图或下方肌群名称可放大，点「全身」还原。虚线标注部分深层肌肉的大致位置。

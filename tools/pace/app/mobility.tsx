@@ -31,7 +31,7 @@ export function WarmLinks({run=false,open}:{run?:boolean,open:(p:Drill)=>void}){
  <button onClick={()=>open(run?"runCool":"full")}><Wind/><span>{run?"跑后放松":"练后拉伸"}<small>{run?"7 分钟":"可选部位"}</small></span><ChevronRight/></button>
  </div>
 }
-function PreviewSteps({list,begin}:{list:Motion[],begin:(at:number)=>void}){
+function PreviewSteps({list,begin}:{list:Motion[],begin?:(at:number)=>void}){
  const [open,toggle]=useState(-1);
  const part=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(open!==-1)part.current?.scrollIntoView({block:"nearest"})},[open]);
@@ -43,17 +43,29 @@ function PreviewSteps({list,begin}:{list:Motion[],begin:(at:number)=>void}){
     </button>
     {showing&&<div className="mob-show">
       <MotionPlate name={name}/><p className="hint">{cue}</p>
-      {idx>0&&<button className="link" onClick={()=>begin(idx)}><Play size={15}/>从这一步开始</button>}
+      {idx>0&&begin&&<button className="link" onClick={()=>begin(idx)}><Play size={15}/>从这一步开始</button>}
     </div>}
    </div>
  })}</div>
 }
-export function MobilityCoach({initial,close,save,pending}:{initial:Drill,close:()=>void,save:(a:Mobility)=>Promise<boolean>,pending:boolean}){
- const [program,pick]=useState<Drill>(initial),[i,index]=useState(0),[mode,setMode]=useState<"preview"|"play"|"pause"|"done">("preview");
+export function MobilityOutline({program}:{program:Drill}){
+ const ref=useRef<HTMLDivElement>(null);
+ const [open,toggle]=useState(false);
+ useEffect(()=>{
+   const details=ref.current?.closest("details");
+   if(!details)return;
+   const sync=()=>toggle(details.open);
+   sync();details.addEventListener("toggle",sync);
+   return ()=>details.removeEventListener("toggle",sync);
+ },[]);
+ return <div ref={ref}>{open&&<PreviewSteps list={programs[program]} key={program}/>}</div>;
+}
+export function MobilityCoach({initial,close,save,pending,autoStart=false}:{autoStart?:boolean,initial:Drill,close:()=>void,save:(a:Mobility)=>Promise<boolean>,pending:boolean}){
+ const [program,pick]=useState<Drill>(initial),[i,index]=useState(0),[mode,setMode]=useState<"preview"|"play"|"pause"|"done">(autoStart?"play":"preview");
  const [id]=useState(newId),[date]=useState(todayKey);
  const list=programs[program],total=list.reduce((a,m)=>a+m[1],0),[name,seconds,cue]=list[i];
  const [elapsed,time]=useState(0),[banked,bank]=useState(0);
- const ref=useRef(0),live=mode==="play",preview=mode==="preview",done=mode==="done";
+ const ref=useRef(autoStart?Date.now():0),live=mode==="play",preview=mode==="preview",done=mode==="done";
  useWakeLock(live);
  function begin(at:number){index(at);ref.current=Date.now();setMode("play")}
  function start(){ref.current=Date.now()-elapsed;setMode("play")}

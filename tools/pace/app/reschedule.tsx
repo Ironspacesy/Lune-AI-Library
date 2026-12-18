@@ -1,7 +1,8 @@
 "use client";
 import {useState} from 'react';
 import {ArrowRight,ArrowRightLeft,Check,ChevronRight,Copy,CalendarClock,CalendarPlus,Undo2,CalendarX2,CalendarDays,PenLine} from 'lucide-react';
-import {type Plan,type Step,type Entry,dayStr,wd,weeks,shift,slotFor,title,groupList,duration,exercises} from './fitness';
+import {type Plan,type Step,type Entry,dayStr,wd,weeks,shift,slotFor,weeklySlot,title,groupList,duration,exercises} from './fitness';
+import {withCore} from "./lune";
 import {Recovery,datePairs} from './recovery';
 import {Sheet} from './widgets';
 import {changeDates,missedBefore,transfer,undoDates} from './calendar-plan';
@@ -18,6 +19,7 @@ export function Reschedule({plan,logs,date,today,locked,pending,apply,close,edit
  const first=date<today?today:shift(date,1);
  const options=Array.from({length:7},(_,i)=>shift(first,i));
  const [target,pick]=useState(()=>options.find(k=>!slotFor(plan,k)&&!locked(k))||first);
+ const [core,setCore]=useState(false);
  const [copy,setCopy]=useState(false);
  const [skip,setSkip]=useState(false);
  const [template,setTemplate]=useState<number|null>(null);
@@ -29,7 +31,7 @@ export function Reschedule({plan,logs,date,today,locked,pending,apply,close,edit
  const missed=missedBefore(plan,date,today,locked);
  const cycle=plan.slots.find(s=>s.day===wd(date));
  const selected=plan.slots.find(s=>s.day===template);
- const moves=earlier?slotFor(plan,earlier)?.moves:selected?.moves;
+ const moves=core?withCore([]):earlier?slotFor(plan,earlier)?.moves:selected?.moves;
  const next=undoing?undoDates(plan):!source?
     earlier?transfer(plan,earlier,date,"move",today,locked):moves?changeDates(plan,{[date]:moves}):null:
     skip?changeDates(plan,{[date]:[]}):valid?transfer(plan,date,target,copy?"copy":dest?"swap":"move",today,locked):null;
@@ -45,7 +47,7 @@ export function Reschedule({plan,logs,date,today,locked,pending,apply,close,edit
  <div className="from-strip"><CalendarDays size={22}/><div><small>{dateLabel(date)}</small><b>{source?label(source.moves):"休息日"}</b></div>
  {source&&<span>{source.moves.length} 个动作</span>}</div>
  {undoing?<div className="notice"><b>恢复调整前的安排</b>{Object.entries(plan.lastChange!).map(([k,ms])=>{
-  const prev=ms??(k>=plan.start?plan.slots.find(s=>s.day===wd(k))?.moves:undefined);
+  const prev=ms??weeklySlot(plan,k)?.moves;
   return <div key={k}>{dateLabel(k)} · {prev?.length?label(prev):"休息"}</div>})}
   <button className="link" onClick={()=>askUndo(false)}>取消撤销</button></div>:<>
  {source?<><div className="choice"><button aria-pressed={!copy&&!skip} onClick={()=>{setSkip(false);setCopy(false)}}><CalendarClock size={17}/>改期</button>
@@ -58,8 +60,11 @@ export function Reschedule({plan,logs,date,today,locked,pending,apply,close,edit
  {dest?<><ArrowRightLeft size={20}/><div><b>{dayStr(date)} 改练{label(dest.moves)}</b><br/>{dayStr(target)} 改练{label(source.moves)}</div></>:<><ArrowRight size={20}/><div><b>{dateLabel(target)} · {label(source.moves)}</b><br/>{dayStr(date)}{copy?" 的训练保留":" 改为休息"}</div></>}
  </div>}</>:<p className="hint">跳过 {dayStr(date)} 的力量训练，其他日期不变。</p>}
  </>:<>
- {missed.length>0&&<><h3>把未打卡的训练移过来</h3>{missed.map(d=><button className="schedule-source" key={d} aria-pressed={earlier===d} onClick={()=>{chooseEarlier(d);setTemplate(null)}}><CalendarClock size={19}/><div className="flex1"><b>{dateLabel(d)} · {label(slotFor(plan,d)!.moves)}</b><small>原日期改为休息</small></div>{earlier===d?<Check/>:<ChevronRight/>}</button>)}</>}
- <h3>从每周计划复制</h3>{plan.slots.map(s=><button className="schedule-source" key={s.day} aria-pressed={s.day===template} onClick={()=>{setTemplate(s.day);chooseEarlier("")}}><span>周{weeks[s.day]}</span><div className="flex1"><b>{label(s.moves)}</b><small>{s.moves.length} 个动作 · 约 {duration(s.moves)} 分钟</small></div>{template===s.day?<Check/>:<Copy size={17}/>}</button>)}
+ <button className="schedule-source" aria-pressed={core} onClick={()=>{setCore(!core);setTemplate(null);chooseEarlier("")}}>
+    <CalendarPlus size={18}/><div className="flex1"><b>核心大礼包</b><small>仅这一天 · 4 个动作，各 2 组</small></div>{core?<Check/>:<ChevronRight/>}
+ </button>
+ {missed.length>0&&<><h3>把未打卡的训练移过来</h3>{missed.map(d=><button className="schedule-source" key={d} aria-pressed={earlier===d} onClick={()=>{setCore(false);chooseEarlier(d);setTemplate(null)}}><CalendarClock size={19}/><div className="flex1"><b>{dateLabel(d)} · {label(slotFor(plan,d)!.moves)}</b><small>原日期改为休息</small></div>{earlier===d?<Check/>:<ChevronRight/>}</button>)}</>}
+ <h3>从每周计划复制</h3>{plan.slots.map(s=><button className="schedule-source" key={s.day} aria-pressed={s.day===template} onClick={()=>{setCore(false);setTemplate(s.day);chooseEarlier("")}}><span>周{weeks[s.day]}</span><div className="flex1"><b>{label(s.moves)}</b><small>{s.moves.length} 个动作 · 约 {duration(s.moves,plan.pack)} 分钟</small></div>{template===s.day?<Check/>:<Copy size={17}/>}</button>)}
  {moves&&<p className="hint">{moves.map(m=>exercises[m.id].name).join("、")}</p>}
  <button className="btn line full" onClick={()=>editOnce(date)}><CalendarPlus/>自选动作</button>
  </>}

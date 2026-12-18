@@ -1,5 +1,9 @@
 "use client";
 import {useState} from "react";
+import {CoreButton} from "./core-pack";
+import {LuneEntry,RampNote} from "./lune-ui";
+import {PlanBuddy} from "./plan-buddy";
+import {type Activity} from "./activities";
 import {budgetPlan} from "./budget";
 import {type States,readiness,waiting,effortLabels} from "./readiness";
 import {workload,scheduleIssues,recoveryIssues,upcoming} from "./plan-check";
@@ -15,7 +19,7 @@ import {muscleHighlights} from "./coach";
 import {muscleRows} from "./focus-detail";
 import {regions,primary} from "./muscles";
 import "./targets.css";
-type Props={plan:Plan,today:string,save:(p:Plan)=>void,pending:boolean,close:()=>void};
+type Props={activities?:Activity[],walks?:Record<string,number>,lune?:()=>void,plan:Plan,today:string,save:(p:Plan)=>void,pending:boolean,close:()=>void};
 function FocusPicker({groups,targets,change,level}:{groups:number[],targets:string[],change:(v:string[])=>void,level:number}){
   const [expanded,setExpanded]=useState(false);
   const available=compatibleTargets(groups,level,regions.flat());
@@ -54,7 +58,7 @@ function FocusPicker({groups,targets,change,level}:{groups:number[],targets:stri
 function focusText(moves:Step[],targets?:string[]){
   return targetList(moves).filter(n=>targets?.includes(n)).join("、");
 }
-export function PlanForm({plan,today,save,pending,close,logs,seed,states=readiness(logs)}:Props&{logs:Record<string,Entry>,seed?:string[],states?:States}){
+export function PlanForm({activities,walks,lune,plan,today,save,pending,close,logs,seed,states=readiness(logs)}:Props&{logs:Record<string,Entry>,seed?:string[],states?:States}){
   const [map,showMap]=useState(seed!==undefined);
   const [groups,setGroups]=useState(plan.groups),[days,setDays]=useState(plan.slots.map(x=>x.day)),[level,setLevel]=useState(plan.level),[sets,setSets]=useState(plan.sets);
   const [minutes,setMinutes]=useState(plan.minutes??45),[effort,setEffort]=useState(plan.effort??"normal");
@@ -66,7 +70,7 @@ export function PlanForm({plan,today,save,pending,close,logs,seed,states=readine
   const picked=map?groupsFor(targets):groups;
   const blocked=targets.filter(n=>!compatibleTargets(picked,level,targets).includes(n));
   const draft=days.length&&picked.length&&validMinutes(minutes)&&!blocked.length?
-    {...budgetPlan(today,picked,days,level,sets,targets,minutes,effort,waiting(states)),minutes,effort,exceptions:plan.exceptions}:null;
+    {...budgetPlan(today,picked,days,level,sets,targets,minutes,effort,waiting(states)),minutes,effort,exceptions:plan.exceptions,lastChange:plan.lastChange,previousWeek:plan.previousWeek}:null;
   const all=draft?.slots.flatMap(slot=>slot.moves)??[];
   const missing=targets.filter(n=>!targetList(all).includes(n));
   const notes=draft?[...scheduleIssues(draft),...recoveryIssues(draft,today,states,upcoming(today).filter(d=>!logs[d]))]:[];
@@ -74,6 +78,7 @@ export function PlanForm({plan,today,save,pending,close,logs,seed,states=readine
   const overrides=dates.filter(d=>draft?.exceptions?.[d]!==undefined);
   const canSave=draft&&!missing.length&&!pending;
   return <Sheet name="制定训练计划" close={close} footer={<button className="btn primary full" disabled={!canSave} onClick={()=>draft&&save(draft)}><Check/>保存每周计划{canSave&&notes.length>0?" · 有调整建议":""}</button>}>
+    {lune&&!map&&<LuneEntry plan={plan} open={lune} disabled={pending}/>}
     <div className="choice planner-tabs"><button aria-pressed={!map} onClick={()=>{if(map&&targets.length)setGroups(groupsFor(targets));showMap(false)}}><CalendarDays size={17}/>按日程排</button>
     <button aria-pressed={map} onClick={()=>showMap(true)}><PersonStanding size={18}/>点肌群排</button></div>
     <div className="plan-selector">
@@ -91,6 +96,7 @@ export function PlanForm({plan,today,save,pending,close,logs,seed,states=readine
     {groups.length>0&&<FocusPicker groups={groups} targets={targets} change={change} level={level}/>}</>}
     <Controls {...{minutes,setMinutes,sets,setSets,effort,setEffort,level,setLevel}}/>
     {!draft?(!picked.length||!days.length?<p className="warn">请至少选择一个{map?"肌群":"部位"}和一个训练日。</p>:null):<>
+      <PlanBuddy {...{today,logs,activities,walks}} plan={draft}/>
       <h3>每周安排 <small>点开查看动作和组数</small></h3>
       <Notes items={notes}/>
       {[...draft.slots].sort((a,b)=>a.day-b.day).map(s=><details className="plan-preview" key={s.day}>
@@ -105,7 +111,7 @@ export function PlanForm({plan,today,save,pending,close,logs,seed,states=readine
     <Precautions/></div>
   </Sheet>
 }
-export function SlotEditor({plan,day,save,pending,close,open,once,logs,today,states=readiness(logs)}:Props&{states?:States,logs:Record<string,Entry>,day:number,once?:string,open:(i:number)=>void}){
+export function SlotEditor({activities,walks,plan,day,save,pending,close,open,once,logs,today,states=readiness(logs)}:Props&{states?:States,logs:Record<string,Entry>,day:number,once?:string,open:(i:number)=>void}){
   const [moves,change]=useState((once?slotFor(plan,once):plan.slots.find(s=>s.day===day))?.moves||[]),[adding,add]=useState(false);
   const [building,build]=useState(false);
   const [minutes,setMinutes]=useState(plan.minutes),[effort,setEffort]=useState(plan.effort);
@@ -114,13 +120,17 @@ export function SlotEditor({plan,day,save,pending,close,open,once,logs,today,sta
   const slots=plan.slots.map(s=>s.day===day?{day,moves}:s);
   const assigned=slots.flatMap(s=>s.moves),remaining=targetList(assigned);
   const savedPlan={...plan,slots,groups:groupList(assigned),targets:plan.targets?.filter(n=>remaining.includes(n))};
+  const proposed=once?changeDates(plan,{[once]:moves}):savedPlan;
   function reorder(i:number,j:number){const next=moves.slice();[next[i],next[j]]=[next[j],next[i]];change(next)}
-  return <Sheet name={once?dayStr(once)+" · 单次训练":"每周"+weeks[day]+"的固定动作"} close={close} footer={<button className="btn primary full" disabled={!moves.length||pending} onClick={()=>save(once?changeDates(plan,{[once]:moves}):savedPlan)}>{once?"仅保存这一天":"保存每周动作清单"}</button>}>
+  return <Sheet name={once?dayStr(once)+" · 单次训练":"每周"+weeks[day]+"的固定动作"} close={close} footer={<button className="btn primary full" disabled={!moves.length||pending} onClick={()=>save(proposed)}>{once?"仅保存这一天":"保存每周动作清单"}</button>}>
     <button className="btn soft full map-build" onClick={()=>build(true)}><PersonStanding/>点肌群生成动作</button>
+    <CoreButton moves={moves} onChange={change}/>
     {building&&<DayBuilder {...{states,today,date,current:moves,once:!!once}} plan={{...plan,minutes,effort}} close={()=>build(false)} apply={(next,n,e)=>{change(next);setMinutes(n);setEffort(e);build(false)}}/>}
     {moves.length>0&&<>
-      <div className="between"><b>约 {duration(moves)} 分钟</b><small>{moves.length} 个动作 · {moves.reduce((n,m)=>n+m.sets,0)} 组</small></div>
-      <Notes items={[...workload(moves,minutes,effort),...recoveryIssues(changeDates(plan,{[date]:moves}),today,states,[date])]}/>
+      <div className="between"><b>约 {duration(moves,plan.pack)} 分钟</b><small>{moves.length} 个动作 · {moves.reduce((n,m)=>n+m.sets,0)} 组</small></div>
+      {plan.pack&&<RampNote moves={moves}/>}
+      <PlanBuddy {...{today,logs,activities,walks,once}} focusDay={once?undefined:day} plan={proposed}/>
+      <Notes items={[...workload(moves,minutes,effort,plan.pack),...recoveryIssues(changeDates(plan,{[date]:moves}),today,states,[date])]}/>
       <Recovery quiet pairs={once?datePairs(changeDates(plan,{[once]:moves}),[once],today,logs):weeklyPairs({...plan,slots},day)}/>
     </>}
     {moves.map((m,i)=>{const e=exercises[m.id];return <div className="edit-row" key={m.id}>
@@ -132,7 +142,7 @@ export function SlotEditor({plan,day,save,pending,close,open,once,logs,today,sta
     {adding&&<Sheet name="添加动作" close={()=>add(false)}><Catalogue open={open} maxGear={once?2:plan.level} current={moves.map(m=>m.id)} choose={id=>{change([...moves,step(id,plan.sets)]);add(false)}}/></Sheet>}
   </Sheet>
 }
-export function PlanView({plan,edit,setup,today,onDay,logs,mapSetup,states=readiness(logs)}:{states?:States,mapSetup?:()=>void,plan:Plan,edit:(day:number)=>void,setup:()=>void,today:string,onDay:(d:string)=>void,logs:Record<string,Entry>}){
+export function PlanView({lune,disabled,plan,edit,setup,today,onDay,logs,mapSetup,states=readiness(logs)}:{lune?:()=>void,disabled?:boolean,states?:States,mapSetup?:()=>void,plan:Plan,edit:(day:number)=>void,setup:()=>void,today:string,onDay:(d:string)=>void,logs:Record<string,Entry>}){
   const [offset,setOffset]=useState(0);
   const days=datesOf(shift(today,offset*7));
   const highlights=muscleHighlights(muscleRows(plan.slots.flatMap(s=>s.moves)));
@@ -141,21 +151,22 @@ export function PlanView({plan,edit,setup,today,onDay,logs,mapSetup,states=readi
       <div className="inline"><button className="icon" onClick={()=>setOffset(offset-1)} aria-label="上一周"><ChevronLeft/></button>
       <button className="link" onClick={()=>setOffset(0)}>本周</button><button className="icon" onClick={()=>setOffset(offset+1)} aria-label="下一周"><ChevronRight/></button></div>
     </div>
+    {lune&&<LuneEntry plan={plan} open={lune} disabled={disabled}/>}
     <div className="plan-entries"><button className="btn soft compact" onClick={setup}><CalendarDays/>按日程排</button><button className="btn soft compact" onClick={mapSetup}><PersonStanding/>点肌群排</button></div>
-    <Notes items={[...recoveryIssues(plan,today,states,days.filter(d=>!logs[d])),...days.filter(d=>d>=today&&!logs[d]).flatMap(d=>workload(slotFor(plan,d)?.moves??[],plan.minutes,plan.effort).map(tip=>dayStr(d)+" · "+tip))]}/>
+    <Notes items={[...recoveryIssues(plan,today,states,days.filter(d=>!logs[d])),...days.filter(d=>d>=today&&!logs[d]).flatMap(d=>workload(slotFor(plan,d)?.moves??[],plan.minutes,plan.effort,plan.pack).map(tip=>dayStr(d)+" · "+tip))]}/>
     <Recovery quiet pairs={datePairs(plan,days,today,logs)} groups={plan.groups}/>
     {days.map((d,i)=>{const s=slotFor(plan,d),logged=!!logs[d];
       return <button className={"day-row "+(s||logged?"":"off ")+(d===today?" selected":"")} key={d} onClick={()=>onDay(d)}>
         <div><b>周{weeks[i]}</b><small>{dayStr(d)}</small></div>
         <div className="flex1"><b>{logged?"已打卡":s?title(groupList(s.moves)):d<plan.start?"计划开始前":"休息日"}</b>
         {s&&!logged&&!!plan.targets?.length&&<small className="target-sub">{focusText(s.moves,plan.targets)}</small>}
-        {s&&!logged&&<small>{s.moves.length} 个动作 · 约 {duration(s.moves)} 分钟</small>}</div>
+        {s&&!logged&&<small>{s.moves.length} 个动作 · 约 {duration(s.moves,plan.pack)} 分钟</small>}</div>
         {d===today?<span className="tag">今天</span>:plan.exceptions?.[d]?<span className="tag">已调整</span>:s&&d<today&&!logged?<small>未打卡</small>:null}
         {s||logged||d<today?<ChevronRight/>:<Plus/>}
       </button>})}
     </section>
     <div className="stack"><section className="panel block"><div className="between"><h2>固定周计划</h2><span className="muted">{gear[plan.level]}</span></div>
-    {plan.minutes&&<p className="hint">每次 {plan.minutes} 分钟 · {effortLabels[plan.effort??"normal"]}</p>}
+    {plan.minutes&&<p className="hint">{plan.pack?"每次预算":"每次"} {plan.minutes} 分钟 · {effortLabels[plan.effort??"normal"]}</p>}
     {!!plan.targets?.length&&<small className="target-sub">重点 · {plan.targets.join("、")}</small>}
     {plan.slots.slice().sort((a,b)=>a.day-b.day).map(s=><button className="pref" key={s.day} onClick={()=>edit(s.day)}>周{weeks[s.day]}　{title(groupList(s.moves))}<ChevronRight/></button>)}
     <MuscleMap {...highlights}/>

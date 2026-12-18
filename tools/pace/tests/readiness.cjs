@@ -48,7 +48,7 @@ assert(muscleHighlights(muscleRows(quick.moves)).main.includes("股四头肌"));
 assert.doesNotMatch(renderToStaticMarkup(createElement(MoveRow,{m:quick.moves[0]})),/0 组/);
 assert.deepEqual(lastSessions({[today]:quick},shift(today,1)),{});
 const score=(days,walks={},activities=[])=>buddyPower(shift(prior,days),logs,activities,walks).power[4];
-assert(score(0)>0 && score(7)===score(0) && score(8)<score(7) && score(41)>0 && score(42)===0);
+assert(score(0)>0 && score(3)===score(0) && score(4)<score(3) && score(41)>0 && score(42)===0);
 const later=shift(prior,18);
 const run=[{date:later,kind:"run",meters:4000}];
 assert(score(18,{[later]:8000})>score(18));

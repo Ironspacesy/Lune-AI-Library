@@ -15,7 +15,11 @@ const quick=z.object({id:z.int().min(0).max(exercises.length-1),reps:z.literal(0
  roughMinutes:z.int().min(1).max(1440).optional(),details:z.never().optional()});
 const effort=z.enum(["light","normal","hard"]).optional();
 const targetDay=z.iso.date().refine(k=>k>="1900-01-01"&&k<="2099-12-31");
-const plan=z.object({minutes:z.int().min(10).max(180).optional(),effort,targets:z.array(z.string().refine(v=>regions.some(g=>g.includes(v)))).max(50).optional(),exceptions:z.record(targetDay,moves).optional(),lastChange:z.record(targetDay,moves.nullable()).optional(),start:day,level:z.int().min(0).max(2),groups,sets:z.int().min(1).max(5),slots:z.array(z.object({day:z.int().min(0).max(6),moves:moves.refine(ms=>ms.length>0)})).min(1).max(7).refine(a=>new Set(a.map(x=>x.day)).size===a.length)});
+const weekly=z.object({minutes:z.int().min(10).max(180).optional(),effort,targets:z.array(z.string().refine(v=>regions.some(g=>g.includes(v)))).max(50).optional(),start:day,level:z.int().min(0).max(2),groups,sets:z.int().min(1).max(5),slots:z.array(z.object({day:z.int().min(0).max(6),moves:moves.refine(ms=>ms.length>0)})).min(1).max(7).refine(a=>new Set(a.map(x=>x.day)).size===a.length)});
+const plan=weekly.extend({
+ pack:z.literal("lune").optional(),previousWeek:weekly.optional(),
+ exceptions:z.record(targetDay,moves).optional(),lastChange:z.record(targetDay,moves.nullable()).optional()
+}).refine(p=>!p.pack||(p.previousWeek&&p.slots.length===3&&p.slots[0].day===1&&p.slots[1].day===3&&[5,6].includes(p.slots[2].day)));
 const entry=z.object({date:day,groups,effort,ended:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
  minutes:z.int().min(0).max(1440),note:z.string().max(500),
  moves:z.union([moves,z.array(quick).max(15).refine(a=>new Set(a.map(x=>x.id)).size===a.length)])

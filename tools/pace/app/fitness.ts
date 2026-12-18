@@ -57,7 +57,7 @@ ex(32,"自阻力弯举",1,0,"徒手",10,"一侧上臂贴身，手心朝上，另
 {...ex(45, "上斜俯卧撑", 0, 0, "徒手、固定高台", 10, "双手撑稳台面，脚向后退。|保持身体成直线，胸部向台沿靠近再推起。|控制回到起始位置，保持呼吸顺畅。", "台面必须牢固防滑。",undefined,"次",100),aliases:"高位俯卧撑"},
 {...ex(46, "双杠臂屈伸", 0, 2, "双杠", 6, "直臂支撑，躯干稍前倾。|屈肘下沉至舒适深度，再推回。|控制回到起始位置，保持呼吸顺畅。", "先用辅助器械熟悉，肩前侧不适立即停止。",undefined,"次",100),aliases:"胸肌 下胸 dips"},
 {...ex(47, "哑铃锤式弯举", 1, 1, "哑铃", 10, "站稳，掌心朝向身体两侧。|保持对握，屈肘将哑铃举向肩部。|控制回到起始位置，保持呼吸顺畅。", "不要用躯干甩动。",undefined,"次",101),aliases:"肱肌 肱二头肌 锤举 hammer curl"},
-{...ex(48, "杠铃弯举", 1, 2, "杠铃", 6, "掌心向前握杠，上臂贴近身体。|屈肘举向胸前。|控制回到起始位置，保持呼吸顺畅。", "不要后仰或折腕。",undefined,"次",101),aliases:"肱二头肌 直杆弯举"},
+{...ex(48, "杠铃弯举", 1, 2, "杠铃", 6, "掌心向前握杠，上臂贴近身体。|屈肘举向胸前。|控制回到起始位置，保持呼吸顺畅。", "不要后仰或折腕。",undefined,"次",101),aliases:"肱二头肌 直杆弯举 弯臂举杠铃"},
 {...ex(49, "曲杆弯举", 1, 2, "EZ 杠铃", 10, "沿曲杆斜角握紧，手腕自然。|上臂稳定，弯举至前臂接近上臂。|控制回到起始位置，保持呼吸顺畅。", "选手腕舒适的握距。",undefined,"次",101),aliases:"肱二头肌 EZ弯举"},
 {...ex(50, "牧师凳弯举", 1, 2, "牧师凳、曲杆", 10, "调好座高，上臂贴稳斜垫。|屈肘向上拉起曲杆。|控制回到起始位置，保持呼吸顺畅。", "底部不要猛伸肘或反弹。",undefined,"次",101),aliases:"肱二头肌 斜托弯举 斯科特弯举"},
 {...ex(51, "器械二头弯举", 1, 2, "弯举机", 10, "肘关节对准转轴，上臂贴垫。|弯举握把到舒适高度。|控制回到起始位置，保持呼吸顺畅。", "肩部不要向上提。",undefined,"次",101),aliases:"二头肌 二头机"},
@@ -116,7 +116,7 @@ ex(32,"自阻力弯举",1,0,"徒手",10,"一侧上臂贴身，手心朝上，另
 {...ex(104, "哑铃登阶", 4, 1, "哑铃、稳固踏台", 8, "一脚完全踩住低踏台。|上方腿蹬起身体，再缓慢下台。|控制回到起始位置，保持呼吸顺畅。", "避免后脚跳起借力。",undefined,"次/侧",104),aliases:"台阶上步"},
 {...ex(105, "哑铃相扑深蹲", 4, 1, "哑铃", 10, "双脚略宽于肩，两手持铃于腿间。|膝盖跟随脚尖下蹲后站起。|控制回到起始位置，保持呼吸顺畅。", "避免强行外八。",undefined,"次",104),aliases:"宽距深蹲 内收肌"},
 {...ex(106, "站姿提踵", 4, 0, "徒手", 10, "扶稳支撑，双脚平行站立。|抬起脚跟，顶端停稳再放下。|控制回到起始位置，保持呼吸顺畅。", "不要弹震或脚踝外翻。",undefined,"次",104),aliases:"小腿 腓肠肌 提脚跟"},
-{...ex(107, "坐姿提踵", 4, 2, "坐姿提踵机", 10, "前脚掌踩稳，大腿下端固定在垫下。|抬高脚跟，控制下放。|控制回到起始位置，保持呼吸顺畅。", "压垫不要直接压在膝盖上。",undefined,"次",104),aliases:"小腿 比目鱼肌"},
+{...ex(107, "坐姿提踵", 4, 2, "坐姿提踵机", 10, "前脚掌踩稳，大腿下端固定在垫下。|抬高脚跟，控制下放。|控制回到起始位置，保持呼吸顺畅。", "压垫不要直接压在膝盖上。",undefined,"次",104),aliases:"小腿 比目鱼肌 负重踮脚 负重提踵 器械提踵"},
 {...ex(108, "单腿臀桥", 4, 0, "徒手、地垫", 8, "仰卧屈膝，一脚踩地，另一腿抬起。|单脚蹬地抬髋，骨盆保持水平。|控制回到起始位置，保持呼吸顺畅。", "不要转髋代偿。",undefined,"次/侧",104),aliases:"臀大肌"},
 {...ex(109, "靠墙静蹲", 4, 0, "徒手、墙面", 20, "背靠墙，双脚向前适当迈出。|沿墙滑到舒适高度，保持呼吸。|控制回到起始位置，保持呼吸顺畅。", "不要滑到无法平稳站起的位置。",undefined,"秒",104),aliases:"静力蹲 股四头肌"},
 {...ex(110, "侧弓步", 4, 0, "徒手", 8, "向一侧跨步，脚掌着地。|屈膝坐髋，另一腿伸展，再蹬地回中。|控制回到起始位置，保持呼吸顺畅。", "屈膝侧脚跟不要抬起。",undefined,"次/侧",104),aliases:"侧蹲 内收肌"},
@@ -141,7 +141,8 @@ export type SetData = {reps:number;kg?:number;load?:Load};
 export type Step = {roughMinutes?:number,id:number,sets:number,reps:number,details?:SetData[]};
 export type Slot = {day:number, moves:Step[]};
 export type Effort = "light"|"normal"|"hard";
-export type Plan = {minutes?:number,effort?:Effort,targets?:string[],start:string,level:number,groups:number[],slots:Slot[],sets:number,exceptions?:Record<string,Step[]>,lastChange?:Record<string,Step[]|null>};
+export type WeeklyPlan = {minutes?:number,effort?:Effort,targets?:string[],start:string,level:number,groups:number[],slots:Slot[],sets:number};
+export type Plan = WeeklyPlan & {pack?:"lune",previousWeek?:WeeklyPlan,exceptions?:Record<string,Step[]>,lastChange?:Record<string,Step[]|null>};
 export type Entry = {effort?:Effort,ended?:string,date:string,groups:number[],minutes:number,note:string,moves:Step[]};
 export type Journal = {plan:Plan,logs:Record<string,Entry>};
 export const pad=(x:number)=>String(x).padStart(2,"0");
@@ -156,19 +157,35 @@ export const weekStart=(k:string)=>shift(k,-wd(k));
 export function slotFor(p:Plan,k:string):Slot|undefined{
   const override=p.exceptions?.[k];
   if(override)return override.length?{day:wd(k),moves:override}:undefined;
-  return k>=p.start?p.slots.find(x=>x.day===wd(k)):undefined;
+  return weeklySlot(p,k);
+}
+export function weeklySlot(p:Plan,k:string):Slot|undefined{
+  const week=k<p.start?p.previousWeek:p;
+  return week&&k>=week.start?week.slots.find(x=>x.day===wd(k)):undefined;
 }
 export const groupList=(moves:Step[])=>Array.from(new Set(moves.map(m=>exercises[m.id].part)));
 export const title=(g:number[])=>g.length===6?"全身训练":g.length===1?parts[g[0]]+"训练":g.map(x=>parts[x]).join(" + ");
 // Estimates include setup and a short warm-up. A single-sided rep is
 // repeated for the other side. Timed exercises are already in seconds.
-export function duration(moves:Step[]){
+export function coolFor(moves:Step[]):"upper"|"lower"|"full"{
+  const groups=groupList(moves);
+  return groups.includes(4)?groups.some(g=>g<4)?"full":"lower":groups.some(g=>g<4)?"upper":"full";
+}
+const heavy=new Set([39,0,6,62,64,100,90,102]);
+export const restSeconds=(id:number)=>exercises[id].part===5?45:heavy.has(id)?150:90;
+export function duration(moves:Step[],pack?:Plan["pack"]){
   if(!moves.length)return 0;
-  let seconds=300;
+  // Lune includes the actual guided mobility sequences and a light ramp-up.
+  const guided=pack==="lune",cool=coolFor(moves);
+  let seconds=guided?360+(moves.some(m=>exercises[m.id].part!==5)?300:0)
+    +(cool==="upper"?100:cool==="lower"?120:220):300;
   for(const m of moves){
     const unit=exercises[m.id].unit;
     const work=m.reps*(unit.startsWith("秒")?1:3)*(unit.includes("侧")?2:1);
-    seconds+=40+work*m.sets+Math.max(0,m.sets-1)*90;
+    const core=exercises[m.id].part===5;
+    const setup=guided?(core?15:75):40;
+    const rest=guided?restSeconds(m.id):90;
+    seconds+=setup+work*m.sets+Math.max(0,m.sets-1)*rest;
   }
   return Math.ceil(seconds/60);
 }
